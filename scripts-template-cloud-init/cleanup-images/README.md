@@ -25,7 +25,9 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
 
 ## 🚀 Como Utilizar
 
-1. Acesse a máquina virtual via SSH ou console (interface web do Proxmox).
+1. Acesse a máquina virtual:
+   - **Via Console do Proxmox (noVNC):** Login com o usuário e senha definidos na aba Cloud-Init.
+   - **Via SSH:** Requer autenticação por **chave pública SSH** (definida previamente no Cloud-Init), pois as imagens oficiais Cloud-Init desabilitam o login SSH por senha por padrão de fábrica.
 2. Copie o script correspondente para dentro da VM.
 3. Torne o script executável:
    ```bash
@@ -43,3 +45,4 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
 - **Desligamento Automático:** Todos os scripts encerram a VM no final da execução. Certifique-se de que não há processos não salvos rodando.
 - **Auto-exclusão:** O arquivo do script de limpeza se auto-remove antes de desligar, garantindo que o template final e seus futuros clones fiquem 100% limpos e sem arquivos temporários.
 - **Histórico Apagado:** O histórico do shell da sua sessão será apagado. Se precisar guardar comandos, faça-o antes da execução do script.
+- **Autenticação SSH por Chave (Padrão Cloud-Init):** Por padrão de segurança de todas as imagens oficiais Cloud-Init (Ubuntu, Debian, RHEL, AlmaLinux, Rocky, Oracle Linux), o login remoto por senha via SSH é desabilitado de fábrica (`PasswordAuthentication no`). Para acessar remotamente via cliente SSH (PuTTY, Terminal, etc.), é **obrigatório** ter cadastrado a **SSH Public Key** no Cloud-Init. Caso não utilize chave SSH, acesse a máquina através do **Console Web noVNC** do Proxmox utilizando o usuário e a senha definidos.

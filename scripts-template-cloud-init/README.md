@@ -503,7 +503,7 @@ scripts-template-cloud-init/
 
 Antes de converter uma VM em template, é **obrigatório** sanitizá-la para garantir que cada clone futuro seja gerado a partir de uma imagem "virgem", sem lixo de logs, histórico de comandos ou conflitos de identidade de máquina.
 
-Para isso, após realizar as configurações manuais descritas na seção anterior, acesse a VM via SSH ou console e **execute o script de limpeza correspondente ao sistema operacional** da sua imagem. Os scripts estão localizados no diretório [`cleanup-images/`](./cleanup-images/):
+Para isso, após realizar as configurações manuais descritas na seção anterior, acesse a VM — seja via **Console Web do Proxmox (noVNC)** com usuário e senha, ou via **SSH** utilizando chave pública SSH — e **execute o script de limpeza correspondente ao sistema operacional** da sua imagem. Os scripts estão localizados no diretório [`cleanup-images/`](./cleanup-images/):
 
 | Script | Sistema Operacional |
 | :--- | :--- |
@@ -543,7 +543,7 @@ Após a VM ser desligada pelo script, você pode convertê-la com segurança em 
 
 Se durante a execução interativa do script você optar por **NÃO** converter a VM em template imediatamente (respondendo `n` ou `N`), você terá a oportunidade de personalizar dados do Cloud-Init e instalar pacotes essenciais antes de convertê-la manualmente.
 
-Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxmox:
+Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxmox com o template desligado ainda:
 
 1. **Acesse as opções Cloud-Init**: Selecione a VM criada (ex: `9004`) e vá até a aba **Cloud-Init**.
 2. **Preencha os campos conforme necessário**:
@@ -557,6 +557,10 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
    - **DNS Domain**: O domínio DNS que será usado para a VM (ex: `example.com` ou `domain.local`). Pode deixar em branco para usar o domínio padrão.
    - **DNS Servers**: Os servidores DNS que serão usados para a VM (ex: `8.8.8.8`, `1.1.1.1`). Pode deixar em branco para usar os servidores DNS padrão do Proxmox VE.
    - **SSH Public Key**: Cole o conteúdo da sua chave pública (`id_rsa.pub` ou similar). Se for adicionar múltiplas chaves, cole uma abaixo da outra.
+     > 🔐 **IMPORTANTE — Acesso SSH vs Console nas Imagens Cloud-Init:**
+     > Praticamente **todas as imagens oficiais Cloud-Init** (Ubuntu, Debian, RHEL, AlmaLinux, Rocky Linux, Oracle Linux) vêm de fábrica com o login SSH por senha desabilitado (`PasswordAuthentication no`) por motivos de segurança.
+     > - **Para acesso via cliente SSH externo (Terminal, PuTTY, etc.):** É **obrigatório** cadastrar a sua **SSH Public Key** aqui no Cloud-Init. Se tentar logar via SSH usando apenas senha, o servidor recusará a conexão.
+     > - **Caso você não utilize chave SSH:** Você deve acessar a máquina através do **Console Web do Proxmox (noVNC)**, onde o usuário e a **Password** cadastrados funcionarão perfeitamente.
    - **Upgrade Packages**: Se você quiser atualizar os pacotes da VM quando for convertida em template, marque esta opção. Caso contrário, deixe desmarcado.
    - **IP Config**: Geralmente deixamos em `DHCP` para que a VM receba um IP novo quando clonada.
 3. ⚠️ **ATENÇÃO** ⚠️: Clique no botão **Regenerate Image** (no topo) para salvar as configurações do Cloud-Init no disco virtual.
@@ -565,7 +569,11 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
    - Selecione o **Hard Disk (virtio0)**.
    - Clique em **Disk Action** (no menu superior) e depois em **Resize**.
    - Insira quantos Gigabytes (GB) você quer adicionar (ex: para ir de 20GB para 50GB, digite `30`). O Cloud-Init expandirá a partição automaticamente no primeiro boot!
-5. **Instalação do Agent e Limpeza**: Ligue a VM, acesse o Console e execute o **script de limpeza** correspondente ao sistema operacional, disponível em [`cleanup-images/`](./cleanup-images/). Ele irá instalar o `qemu-guest-agent`, limpar os logs, resetar o `machine-id`, apagar o histórico e **desligar a VM automaticamente** ao final.
+5. **Instalação do Agent e Limpeza**: Ligue a VM e acesse-a:
+   - **Via Console do Proxmox (noVNC):** Login com o usuário e a **Password** definidos no Cloud-Init (recomendado caso não utilize chave SSH).
+   - **Via SSH:** Conecte usando sua chave SSH privada (`ssh usuario@ip_da_vm`).
+   
+   Em seguida, copie e execute o **script de limpeza** correspondente ao sistema operacional, disponível em [`cleanup-images/`](./cleanup-images/). Ele irá instalar o `qemu-guest-agent`, limpar os logs, resetar o `machine-id`, auto-remover o próprio script, apagar o histórico e **desligar a VM automaticamente** ao final.
 
    > ⚠️ **IMPORTANTE**: Não pule esta etapa! Executar o script de limpeza é fundamental para que os clones do template sejam gerados corretamente, sem conflitos de identidade de rede ou resíduos de configuração.
 6. **Conversão**: Com a VM desligada (o script de limpeza fará isso automaticamente), clique com o botão direito na VM no Proxmox e selecione **Convert to Template**.
