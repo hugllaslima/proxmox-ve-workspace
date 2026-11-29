@@ -15,6 +15,8 @@ Todos os scripts contam com validações automáticas durante a execução:
   - Consulta a API Proxmox (`/storage/<nome>`) para certificar que o storage possui suporte a discos de máquina virtual (`content: images`), emitindo alerta imediato caso não suporte.
 * **Detecção Dinâmica do Volume de Disco:** Identifica o identificador exato criado pelo `qm importdisk` a partir da chave `unused0` da VM, garantindo funcionamento transparente em storages do tipo **Diretório, NFS, CIFS, LVM, LVM-Thin, ZFS e Ceph/RBD**.
 * **Validação do Tamanho do Disco:** Valida valores inteiros positivos em GB.
+* **Resumo e Confirmação Prévia:** Antes de disparar qualquer download de imagem ou criação de recursos no Proxmox, o script exibe uma tela de resumo com todas as opções selecionadas (ID, Nome, Storage e Tamanho do disco) e solicita confirmação explícita (`s/n`), permitindo cancelar a operação sem nenhum impacto no ambiente caso algum dado tenha sido digitado incorretamente.
+* **Instruções Pós-Criação Atualizadas:** Caso o usuário opte por não converter o template de imediato, o script apresenta as instruções detalhadas de configuração (incluindo formato de DNS com espaços) e o comando exato de execução do script de sanitização correspondente em `cleanup-images/`.
 * **Tratamento Global de Erros:** Execução segura via `set -Eeuo pipefail` e `trap ERR`, alertando em qual linha o comando falhou e se a VM foi criada parcialmente.
 
 ## ⚙️ Configuração Padrão de Hardware

@@ -144,7 +144,28 @@ while true; do
     break
 done
 
+# 5. Resumo e Confirmação de Início
+echo -e "\n${GREEN}=== Resumo das Configurações do Template ===${NC}"
+echo -e "ID da VM:         ${GREEN}$VM_ID${NC}"
+echo -e "Nome do Template: ${GREEN}$VM_NAME${NC}"
+echo -e "Storage Alvo:     ${GREEN}$STORAGE${NC}"
+echo -e "Tamanho do Disco: ${GREEN}${DISK_SIZE} GB${NC}"
+echo -e "============================================"
+while true; do
+    read -r -p "As configurações acima estão corretas? Deseja iniciar a criação? (s/n): " START_CONFIRM
+    if [[ "$START_CONFIRM" =~ ^[sSnN]$ ]]; then
+        break
+    fi
+    echo -e "${RED}Erro: responda somente 's' para sim ou 'n' para cancelar.${NC}"
+done
+
+if [[ "$START_CONFIRM" =~ ^[nN]$ ]]; then
+    echo -e "\n${RED}Operação cancelada pelo usuário. Nenhuma alteração foi realizada.${NC}"
+    exit 0
+fi
+
 # --- Início do Processo ---
+
 
 IMAGE_DIR="/var/lib/vz/template/iso"
 IMAGE_NAME="debian-12-generic-amd64.qcow2"
@@ -229,16 +250,14 @@ else
     echo -e "2. Preencha os campos conforme necessário:"
     echo -e "   - ${GREEN}User${NC}: debian (O usuário padrão do Debian Cloud Image)"
     echo -e "   - ${GREEN}Password${NC}: sua_senha (Senha do Servidor)"
+    echo -e "   - ${GREEN}DNS Servers${NC}: IPs dos servidores DNS separados por espaço (ex: 10.10.10.1 10.10.10.2)"
     echo -e "   - ${GREEN}SSH Public Key${NC}: Cole sua chave id_rsa.pub (Se for mais de uma, cole uma abaixo da outra)"
     echo -e "   - ${GREEN}IP Config${NC}: Geralmente deixamos em DHCP para o template"
     echo -e "3. ${GREEN}**ATENÇÃO**${NC} - Clique em ${GREEN}Regenerate Image${NC} para salvar as configurações do Cloud-Init."
-    echo -e "4. Ligue a VM e acesse o console para rodar os comandos:"
-    echo -e "   ${GREEN}$ sudo timedatectl set-timezone America/Sao_Paulo${NC}"
-    echo -e "   ${GREEN}$ sudo apt update && sudo apt install qemu-guest-agent -y${NC}"
-    echo -e "5. Limpe os logs e o histórico antes de desligar a VM:"
-    echo -e "   ${GREEN}$ sudo truncate -s 0 /var/log/*log${NC}"
-    echo -e "   ${GREEN}$ history -c && history -w${NC}"
-    echo -e "6. Desligue a VM (poweroff)."
-    echo -e "7. Clique com o botão direito na VM e selecione ${GREEN}Convert to Template${NC}."
+    echo -e "4. Ligue a VM e acesse via Console (noVNC) ou SSH (com a chave cadastrada)."
+    echo -e "5. Copie e execute o script de limpeza correspondente (${GREEN}debian_versions_clean.sh${NC}):"
+    echo -e "   ${GREEN}$ unset HISTFILE && history -c && sudo bash debian_versions_clean.sh${NC}"
+    echo -e "   (O script instala o qemu-guest-agent, reseta machine-id, limpa logs/histórico e desliga a VM)"
+    echo -e "6. Com a VM desligada, clique com o botão direito na VM e selecione ${GREEN}Convert to Template${NC}."
     echo -e "--------------------------------------------------------------------------------------"
 fi
