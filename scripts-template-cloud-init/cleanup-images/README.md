@@ -33,16 +33,17 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
    ```bash
    chmod +x nome_do_script.sh
    ```
-4. Execute o script como usuário root (ou com sudo):
+4. Execute o script desativando a gravação de histórico da sessão atual:
    ```bash
-   sudo ./nome_do_script.sh
+   unset HISTFILE && history -c && sudo ./nome_do_script.sh
    ```
-5. O script realizará toda a limpeza, **apagará a si mesmo**, limpará o histórico e a VM será desligada automaticamente ao final do processo.
+   > 💡 **Dica (Execução com Shell limpo):** Também é possível executar com `exec sudo ./nome_do_script.sh`. O comando `exec` substitui o shell interativo pelo script, impedindo que o Bash grave comandos da memória no arquivo `~/.bash_history` ao desligar a VM.
+5. O script realizará toda a limpeza de pacotes e logs, **apagará a si mesmo**, removerá todos os arquivos de histórico do sistema e a VM será desligada automaticamente.
 6. Após a VM desligar, você pode convertê-la com segurança para **Template** no Proxmox.
 
 ## ⚠️ Avisos Importantes
 
 - **Desligamento Automático:** Todos os scripts encerram a VM no final da execução. Certifique-se de que não há processos não salvos rodando.
-- **Auto-exclusão:** O arquivo do script de limpeza se auto-remove antes de desligar, garantindo que o template final e seus futuros clones fiquem 100% limpos e sem arquivos temporários.
-- **Histórico Apagado:** O histórico do shell da sua sessão será apagado. Se precisar guardar comandos, faça-o antes da execução do script.
+- **Auto-exclusão:** O arquivo do script de limpeza se auto-remove antes de desligar, garantindo que o template final e seus futuros clones fiquem 100% limpos e sem arquivos temporários residuais.
+- **Histórico 100% Limpo (`unset HISTFILE && history -c`):** O Bash armazena os comandos digitados na memória RAM durante a sessão interativa. Quando a máquina é desligada (`poweroff`), o encerramento do shell grava automaticamente a memória RAM no arquivo `~/.bash_history`. Ao executar o script com `unset HISTFILE && history -c`, você esvazia o buffer da sessão e desativa a gravação no logout, garantindo que a VM clonada inicie com o `history` completamente zerado.
 - **Autenticação SSH por Chave (Padrão Cloud-Init):** Por padrão de segurança de todas as imagens oficiais Cloud-Init (Ubuntu, Debian, RHEL, AlmaLinux, Rocky, Oracle Linux), o login remoto por senha via SSH é desabilitado de fábrica (`PasswordAuthentication no`). Para acessar remotamente via cliente SSH (PuTTY, Terminal, etc.), é **obrigatório** ter cadastrado a **SSH Public Key** no Cloud-Init. Caso não utilize chave SSH, acesse a máquina através do **Console Web noVNC** do Proxmox utilizando o usuário e a senha definidos.

@@ -17,6 +17,12 @@ sudo rm -rf /var/cache/apk/*
 # Truncar o machine-id (se existir) para gerar um novo no próximo boot
 [ -f /etc/machine-id ] && sudo truncate -s 0 /etc/machine-id
 
-# Finalização: Remove o próprio script, limpa o histórico do ash (shell padrão) e desliga a VM
+# Limpeza de históricos e arquivos temporários de todos os usuários (/home/*) e do root (/root)
+sudo find /root /home -maxdepth 2 -type f \( -name ".*history*" -o -name ".lesshst" \) -exec truncate -s 0 {} + 2>/dev/null || true
+sudo find /root /home -maxdepth 2 -type f \( -name ".*history*" -o -name ".lesshst" \) -exec rm -f {} + 2>/dev/null || true
+
+# Finalização: Remove o próprio script e desliga a VM
 [ -f "$0" ] && rm -f "$0"
-history -c && rm -f ~/.ash_history && sudo poweroff
+unset HISTFILE
+history -c 2>/dev/null || true
+sudo poweroff
