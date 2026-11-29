@@ -608,6 +608,57 @@ O Proxmox VE gerencia o Cloud-Init através de um drive de disco virtual indepen
 
 ---
 
+## 💾 Formatos de Disco: RAW vs QCOW2 (Por que os scripts utilizam RAW?)
+
+Durante a execução dos scripts de criação de template, o comando de importação de disco (`qm importdisk`) não força um formato arbitrário, deixando o Proxmox VE alocar o volume de acordo com as características do storage selecionado:
+
+```bash
+qm importdisk "$VM_ID" "$IMAGE_DIR/$IMAGE_NAME" "$STORAGE"
+```
+
+Em storages de bloco (LVM-Thin, ZFS, Ceph) ou quando o storage de diretório tem padrão RAW, o disco gerado será `.raw`.
+
+### 🔍 Por que o formato RAW é a escolha padrão nos templates?
+
+1. **Compatibilidade Universal com Qualquer Storage:**
+   - No Proxmox VE, storages baseados em bloco puro (**LVM-Thin**, **ZFS** e **Ceph/RBD**) **só aceitam volumes RAW** (como volumes lógicos LVM ou zvols ZFS).
+   - Se os scripts forçassem o formato `--format qcow2`, a criação do template **falharia com erro** sempre que o usuário escolhesse um storage LVM, LVM-Thin, ZFS ou Ceph.
+   - Usando RAW (ou deixando o Proxmox decidir), o script funciona em 100% dos ambientes corporativos e domésticos.
+2. **Desempenho Máximo de Leitura e Escrita (Near-Native I/O):**
+   - O formato RAW é uma representação direta dos dados, sem overhead de processamento de metadados de alocação de clusters do QEMU.
+3. **Alocação Esparsa (*Sparse File*):**
+   - Mesmo em storages de arquivo/diretório, o Proxmox cria arquivos `.raw` de forma esparsa (*sparse*). Isso significa que um disco provisionado como 20GB, mas contendo apenas 2GB de dados do sistema, **ocupará fisicamente apenas 2GB no seu storage**.
+
+### 📊 Comparativo Técnico: RAW vs QCOW2
+
+| Característica | RAW (Raw Disk Image) | QCOW2 (QEMU Copy-On-Write) |
+| :--- | :--- | :--- |
+| **Desempenho (I/O)** | 🚀 **Máximo** (Near-native). Sem camada extra de metadados. | ⚡ **Muito bom**, porém com pequena sobrecarga de tradução de clusters QEMU. |
+| **Compatibilidade de Storage** | 🌐 **Universal:** Suporta **LVM, LVM-Thin, ZFS, Ceph/RBD, Diretório, NFS e CIFS/Samba**. | 📁 **Apenas Storages de Arquivo:** Funciona somente em **Directory, NFS e CIFS/Samba**. Não suportado em LVM-Thin ou ZFS. |
+| **Alocação de Espaço** | 💾 Arquivo esparso (*sparse file*). Ocupa apenas o tamanho real dos dados gravados. | 💾 Crescimento dinâmico sob demanda (*thin-provisioning* nativo de arquivo). |
+| **Snapshots** | 📸 Gerenciados pelo storage nativo (ZFS, LVM-Thin e Ceph realizam snapshots instantâneos e atômicos). | 📸 Suporta snapshots internos encapsulados no próprio arquivo `.qcow2`. |
+| **Fragmentação** | 🛡️ Sem fragmentação interna de clusters. | ⚠️ Pode sofrer fragmentação interna ao longo do tempo se houver muitas gravações/exclusões sem `discard`. |
+
+### 🔄 Como utilizar discos em QCOW2 se desejar?
+
+Se o seu storage for baseado em arquivos (Diretório, NFS ou CIFS) e você fizer questão de utilizar o formato QCOW2 nas suas máquinas virtuais, você tem duas opções muito simples:
+
+#### Opção 1: Escolher QCOW2 no momento da Clonagem (Recomendado)
+Ao criar uma nova máquina virtual a partir do template (clique com o botão direito no template ➔ **Clone**):
+1. No campo **Mode**, selecione **Full Clone**.
+2. No campo **Format**, selecione **"QEMU image format (qcow2)"**.
+3. O Proxmox converterá o disco automaticamente de RAW para QCOW2 durante o clone.
+
+#### Opção 2: Converter o disco no Proxmox a qualquer momento
+Se desejar converter o disco da própria VM/Template para `.qcow2`:
+1. Com a VM/Template desligado, vá na aba **Hardware**.
+2. Selecione o **Hard Disk (virtio0)**.
+3. No menu superior, clique em **Disk Action** ➔ **Move Storage**.
+4. Selecione o storage de destino e, no campo **Format**, escolha **QEMU image format (qcow2)**.
+5. Clique em **Move Disk** e o Proxmox fará a conversão transparente em poucos instantes.
+
+---
+
 ## 🚀 Como Criar uma VM a partir do Template (Full Clone)
 
 Depois que o seu template estiver pronto, você nunca deve iniciá-lo diretamente. O processo correto é criar um clone desse template. Siga os passos abaixo na interface (GUI) do Proxmox:
