@@ -555,7 +555,7 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
      - **Alpine Linux**: `alpine`
    - **Password**: *sua_senha_forte* (senha de root/administrador do servidor).
    - **DNS Domain**: O domínio DNS que será usado para a VM (ex: `example.com` ou `domain.local`). Pode deixar em branco para usar o domínio padrão.
-   - **DNS Servers**: Os servidores DNS que serão usados para a VM (ex: `8.8.8.8`, `1.1.1.1`). Pode deixar em branco para usar os servidores DNS padrão do Proxmox VE.
+   - **DNS Servers**: Os servidores DNS que serão usados para a VM, **separados por espaço** (ex: `10.10.10.1 10.10.10.2` ou `8.8.8.8 1.1.1.1`). *Nota: No Proxmox VE, múltiplos IPs de DNS devem ser separados por espaço (não use vírgula).* Pode deixar em branco para herdar os servidores DNS do DHCP ou do host Proxmox VE.
    - **SSH Public Key**: Cole o conteúdo da sua chave pública (`id_rsa.pub` ou similar). Se for adicionar múltiplas chaves, cole uma abaixo da outra.
      > 🔐 **IMPORTANTE — Acesso SSH vs Console nas Imagens Cloud-Init:**
      > Praticamente **todas as imagens oficiais Cloud-Init** (Ubuntu, Debian, RHEL, AlmaLinux, Rocky Linux, Oracle Linux) vêm de fábrica com o login SSH por senha desabilitado (`PasswordAuthentication no`) por motivos de segurança.
