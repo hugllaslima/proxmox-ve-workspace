@@ -586,6 +586,26 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
 
 ---
 
+### ✏️ Como Alterar Parâmetros do Cloud-Init Após a Limpeza (DNS, Usuário, Senhas, Chaves SSH)
+
+Se você já executou o script de limpeza e a máquina virtual já está desligada (ou até mesmo se já tiver sido convertida em Template) e precisar ajustar algum dado como **DNS Servers**, **IP**, **User**, **Password** ou **SSH Public Key**:
+
+> 💡 **Aviso Importante:** Você **NÃO precisa ligar a máquina** e **NÃO precisa rodar o script de limpeza novamente!**
+
+**Por que isso acontece?**
+O Proxmox VE gerencia o Cloud-Init através de um drive de disco virtual independente (uma imagem ISO gerada pelo Proxmox anexada à VM). Os dados da aba Cloud-Init **não alteram o disco principal do sistema operacional (`virtio0`)** enquanto a máquina está desligada.
+
+**Passo a passo para editar:**
+1. Selecione a VM ou o Template desligado na barra lateral do Proxmox VE.
+2. Vá até a aba **Cloud-Init**.
+3. Dê um duplo clique no campo que deseja ajustar:
+   - Exemplo (**DNS Servers**): digite os IPs separados por espaço: `10.10.10.1 10.10.10.2`.
+   - Exemplo (**SSH Keys** ou **Password**): cole a nova chave ou altere a senha.
+4. Clique no botão **Regenerate Image** (no menu superior da aba Cloud-Init).
+5. **Pronto!** O Proxmox regravará a imagem do Cloud-Init instantaneamente. O disco do sistema operacional permanece 100% puro e sanitizado. Quando o clone for gerado e ligado, o Cloud-Init aplicará os novos parâmetros no primeiro boot.
+
+---
+
 ## 🚀 Como Criar uma VM a partir do Template (Full Clone)
 
 Depois que o seu template estiver pronto, você nunca deve iniciá-lo diretamente. O processo correto é criar um clone desse template. Siga os passos abaixo na interface (GUI) do Proxmox:
