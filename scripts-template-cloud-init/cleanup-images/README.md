@@ -29,17 +29,17 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
    - **Via Console do Proxmox (noVNC):** Login com o usuário e senha definidos na aba Cloud-Init.
    - **Via SSH:** Requer autenticação por **chave pública SSH** (definida previamente no Cloud-Init), pois as imagens oficiais Cloud-Init desabilitam o login SSH por senha por padrão de fábrica.
 2. Copie o script correspondente para dentro da VM.
-3. Torne o script executável:
+3. Execute o script desativando a gravação de histórico da sessão atual:
    ```bash
-   chmod +x nome_do_script.sh
+   unset HISTFILE && history -c && sudo bash nome_do_script.sh
    ```
-4. Execute o script desativando a gravação de histórico da sessão atual:
-   ```bash
-   unset HISTFILE && history -c && sudo ./nome_do_script.sh
-   ```
-   > 💡 **Dica (Execução com Shell limpo):** Também é possível executar com `exec sudo ./nome_do_script.sh`. O comando `exec` substitui o shell interativo pelo script, impedindo que o Bash grave comandos da memória no arquivo `~/.bash_history` ao desligar a VM.
-5. O script realizará toda a limpeza de pacotes e logs, **apagará a si mesmo**, removerá todos os arquivos de histórico do sistema e a VM será desligada automaticamente.
-6. Após a VM desligar, você pode convertê-la com segurança para **Template** no Proxmox.
+   *(Caso prefira executar como binário: `chmod +x nome_do_script.sh && unset HISTFILE && history -c && sudo ./nome_do_script.sh`)*
+
+   > 💡 **Por que executar com `sudo bash` e `unset HISTFILE && history -c`?**
+   > - Executar diretamente com `sudo bash` dispensa a necessidade de rodar `chmod +x`.
+   > - O comando `unset HISTFILE && history -c` esvazia a memória RAM do terminal atual e instrui o shell a não gravar nada no arquivo `~/.bash_history` ao encerrar a sessão durante o desligamento.
+4. O script realizará toda a limpeza de pacotes e logs, **apagará a si mesmo**, removerá todos os arquivos de histórico do sistema e a VM será desligada automaticamente.
+5. Após a VM desligar, você pode convertê-la com segurança para **Template** no Proxmox.
 
 ## ⚠️ Avisos Importantes
 

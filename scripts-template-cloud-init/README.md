@@ -573,11 +573,11 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
    - **Via Console do Proxmox (noVNC):** Login com o usuário e a **Password** definidos no Cloud-Init (recomendado caso não utilize chave SSH).
    - **Via SSH:** Conecte usando sua chave SSH privada (`ssh usuario@ip_da_vm`).
    
-   Em seguida, copie e execute o **script de limpeza** correspondente ao sistema operacional, disponível em [`cleanup-images/`](./cleanup-images/). Recomendamos executar o comando limpando o buffer de memória do shell:
+   Em seguida, copie e execute o **script de limpeza** correspondente ao sistema operacional, disponível em [`cleanup-images/`](./cleanup-images/). Recomendamos executar o comando chamando diretamente com o interpretador e limpando o buffer de memória do shell:
    ```bash
-   unset HISTFILE && history -c && sudo ./nome_do_script.sh
+   unset HISTFILE && history -c && sudo bash nome_do_script.sh
    ```
-   *(ou `exec sudo ./nome_do_script.sh`)*
+   *(ou dê permissão com `chmod +x nome_do_script.sh` e rode `unset HISTFILE && history -c && sudo ./nome_do_script.sh`)*
 
    Ele irá instalar o `qemu-guest-agent`, limpar os logs, resetar o `machine-id`, auto-remover o próprio script, apagar todos os históricos de comandos e **desligar a VM automaticamente** ao final.
 
