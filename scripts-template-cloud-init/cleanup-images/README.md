@@ -8,6 +8,7 @@ Antes de transformar uma VM em um template, é crucial acessá-la e executar o s
 - 🗑️ Limpeza de logs do sistema e do Cloud-Init.
 - 🕒 Limpeza do histórico de comandos aplicados (`bash_history` e etc).
 - 🔄 Reset do `machine-id` para garantir que os clones recebam um novo IP via DHCP de forma correta.
+- 🧹 **Auto-remoção do próprio script de limpeza**, garantindo que nenhum arquivo residual permaneça na imagem base.
 - ✨ Outras remoções necessárias para garantir que o template seja uma imagem base limpa e pronta para clonagem.
 
 ## 🎯 Scripts e Distribuições Suportadas
@@ -16,11 +17,11 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
 
 | Script | Sistema Operacional | Descrição |
 | :--- | :--- | :--- |
-| `alpine_versions_clean.sh` | **Alpine Linux** | Instala via `apk`, configura o OpenRC e limpa cache/logs. |
-| `debian_versions_clean.sh` | **Debian** | Usa `apt`, limpa cache, logs e reseta o `machine-id`. |
-| `oracle_versions_clean.sh` | **Oracle Linux** | Usa `dnf`, limpa cache, logs e reseta o `machine-id`. |
-| `rhel_versions_clean.sh` | **RHEL, AlmaLinux, Rocky Linux** e **CentOS** | Usa `dnf`, limpa cache, logs e reseta o `machine-id`. |
-| `ubuntu_versions_clean.sh` | **Ubuntu** | Usa `apt`, limpa cache, logs e reseta o `machine-id`. |
+| `alpine_versions_clean.sh` | **Alpine Linux** | Instala via `apk`, configura o OpenRC, limpa cache/logs, auto-remove o script e desliga. |
+| `debian_versions_clean.sh` | **Debian** | Usa `apt`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
+| `oracle_versions_clean.sh` | **Oracle Linux** | Usa `dnf`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
+| `rhel_versions_clean.sh` | **RHEL, AlmaLinux, Rocky Linux** e **CentOS** | Usa `dnf`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
+| `ubuntu_versions_clean.sh` | **Ubuntu** | Usa `apt`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
 
 ## 🚀 Como Utilizar
 
@@ -34,10 +35,11 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
    ```bash
    sudo ./nome_do_script.sh
    ```
-5. A VM será desligada automaticamente ao final do processo.
+5. O script realizará toda a limpeza, **apagará a si mesmo**, limpará o histórico e a VM será desligada automaticamente ao final do processo.
 6. Após a VM desligar, você pode convertê-la com segurança para **Template** no Proxmox.
 
 ## ⚠️ Avisos Importantes
 
 - **Desligamento Automático:** Todos os scripts encerram a VM no final da execução. Certifique-se de que não há processos não salvos rodando.
+- **Auto-exclusão:** O arquivo do script de limpeza se auto-remove antes de desligar, garantindo que o template final e seus futuros clones fiquem 100% limpos e sem arquivos temporários.
 - **Histórico Apagado:** O histórico do shell da sua sessão será apagado. Se precisar guardar comandos, faça-o antes da execução do script.

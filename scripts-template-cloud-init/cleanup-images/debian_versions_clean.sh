@@ -21,5 +21,6 @@ sudo truncate -s 0 /etc/machine-id
 sudo rm -f /var/lib/dbus/machine-id
 sudo ln -s /etc/machine-id /var/lib/dbus/machine-id
 
-# Finalização: Limpa o histórico do bash e desliga a VM
+# Finalização: Remove o próprio script, limpa o histórico do bash e desliga a VM
+[ -f "$0" ] && rm -f "$0"
 history -c && history -w && rm -f ~/.bash_history && sudo poweroff

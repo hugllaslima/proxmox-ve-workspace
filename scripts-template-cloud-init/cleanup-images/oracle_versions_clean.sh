@@ -19,5 +19,6 @@ sudo find /var/log -type f -exec truncate -s 0 {} \;
 # Reset do machine-id para evitar conflitos de IP em clones
 sudo truncate -s 0 /etc/machine-id
 
-# Finalização: Limpa o histórico do bash e desliga a VM
+# Finalização: Remove o próprio script, limpa o histórico do bash e desliga a VM
+[ -f "$0" ] && rm -f "$0"
 history -c && history -w && rm -f ~/.bash_history && sudo poweroff
