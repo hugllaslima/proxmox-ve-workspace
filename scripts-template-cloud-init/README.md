@@ -91,8 +91,8 @@ scripts-template-cloud-init/
 | `debian_11_template.sh` | Cria um template do Debian 11 (Bullseye). | `debian-11-generic-amd64.qcow2` |
 | `debian_12_template.sh` | Cria um template do Debian 12 (Bookworm). | `debian-12-generic-amd64.qcow2` |
 | `debian_13_template.sh` | Cria um template do Debian 13 (Trixie). | `debian-13-generic-amd64.qcow2` |
-| `oracle_linux_8_template.sh` | Cria um template do Oracle Linux 8. | `OL8U9_x86_64-kvm-b166.qcow2` |
-| `oracle_linux_9_template.sh` | Cria um template do Oracle Linux 9. | `OL9U4_x86_64-kvm-b183.qcow2` |
+| `oracle_linux_8_template.sh` | Cria um template do Oracle Linux 8. | `OL8U10_x86_64-kvm-b287.qcow2` |
+| `oracle_linux_9_template.sh` | Cria um template do Oracle Linux 9. | `OL9U8_x86_64-kvm-b293.qcow2` |
 | `rhel_8_template.sh` | Cria um template do Red Hat Enterprise Linux 8. | `rhel-8.9-x86_64-kvm.qcow2` |
 | `rhel_9_template.sh` | Cria um template do Red Hat Enterprise Linux 9. | `rhel-9.4-x86_64-kvm.qcow2` |
 | `rocky_linux_9_template.sh` | Cria um template do Rocky Linux 9. | `Rocky-9-GenericCloud.latest.x86_64.qcow2` |
@@ -285,7 +285,7 @@ scripts-template-cloud-init/
   Sempre que precisar de um ambiente Enterprise Linux robusto baseado na geração 8, comumente exigido por versões específicas de bancos de dados ou softwares corporativos legados.
 
 - **Recursos Principais**:
-  - Download automático da imagem oficial genérica `OL8U9_x86_64-kvm-b166.qcow2`.
+  - Download automático da imagem oficial genérica `OL8U10_x86_64-kvm-b287.qcow2`.
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - Ajuste automático das configurações de hardware para o Cloud-Init.
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza do sistema.
@@ -310,7 +310,7 @@ scripts-template-cloud-init/
   Sempre que precisar de um ambiente Enterprise Linux robusto, otimizado para bancos de dados Oracle ou como uma alternativa sólida e gratuita ao RHEL.
 
 - **Recursos Principais**:
-  - Download automático da imagem oficial genérica `OL9U4_x86_64-kvm-b183.qcow2`.
+  - Download automático da imagem oficial genérica `OL9U8_x86_64-kvm-b293.qcow2`.
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - Ajuste automático das configurações de hardware para o Cloud-Init.
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza do sistema.

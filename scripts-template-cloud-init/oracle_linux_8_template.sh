@@ -47,7 +47,7 @@ set -Eeuo pipefail
 #   - Diretamente no nó Proxmox VE (Shell).
 #
 # Notas Importantes:
-#   - A imagem baixada ('OL8U9_x86_64-kvm-b166.qcow2') será armazenada em
+#   - A imagem baixada ('OL8U10_x86_64-kvm-b287.qcow2') será armazenada em
 #     '/var/lib/vz/template/iso'.
 #   - A VM resultante será convertida em template e não poderá ser iniciada
 #     diretamente.
@@ -168,10 +168,10 @@ fi
 
 
 IMAGE_DIR="/var/lib/vz/template/iso"
-IMAGE_NAME="OL8U9_x86_64-kvm-b166.qcow2"
+IMAGE_NAME="OL8U10_x86_64-kvm-b287.qcow2"
 
-# URL da imagem Cloud-Init do Oracle Linux 8 (Update 9)
-IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL8/u9/x86_64/$IMAGE_NAME"
+# URL da imagem Cloud-Init do Oracle Linux 8 (Update 10)
+IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL8/u10/x86_64/$IMAGE_NAME"
 
 echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem Oracle Linux 8...${NC}"
 mkdir -p "$IMAGE_DIR"
