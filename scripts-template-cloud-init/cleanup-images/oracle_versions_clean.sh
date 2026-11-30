@@ -18,6 +18,8 @@ sudo find /var/log -type f -exec truncate -s 0 {} \;
 
 # Reset do machine-id para evitar conflitos de IP em clones
 sudo truncate -s 0 /etc/machine-id
+sudo rm -f /var/lib/dbus/machine-id
+sudo ln -s /etc/machine-id /var/lib/dbus/machine-id
 
 # Limpeza de históricos e arquivos temporários de todos os usuários (/home/*) e do root (/root)
 sudo find /root /home -maxdepth 2 -type f \( -name ".*history*" -o -name ".lesshst" \) -exec truncate -s 0 {} + 2>/dev/null || true
@@ -27,4 +29,5 @@ sudo find /root /home -maxdepth 2 -type f \( -name ".*history*" -o -name ".lessh
 [ -f "$0" ] && rm -f "$0"
 unset HISTFILE
 history -c 2>/dev/null || true
-sudo poweroff
+sync
+sudo poweroff || sudo shutdown -h now
