@@ -18,7 +18,7 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
 | Script | Sistema Operacional | Descrição |
 | :--- | :--- | :--- |
 | `alpine_versions_clean.sh` | **Alpine Linux** | Instala via `apk`, configura o OpenRC, limpa cache/logs, auto-remove o script e desliga. |
-| `debian_versions_clean.sh` | **Debian** | Usa `apt`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
+| `debian_versions_clean.sh` | **Debian** | Usa `apt` (com suporte automático a `archive.debian.org` para o Debian 10 Buster arquivado/EOL), corrige o timeout de rede no boot, limpa cache/logs, reseta o `machine-id`, auto-remove o script e desliga. |
 | `oracle_versions_clean.sh` | **Oracle Linux** | Usa `dnf`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
 | `rhel_versions_clean.sh` | **RHEL, AlmaLinux, Rocky Linux** e **CentOS** | Usa `dnf`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
 | `ubuntu_versions_clean.sh` | **Ubuntu** | Usa `apt`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |

@@ -222,6 +222,7 @@ qm set "$VM_ID" --virtio0 "$DISK_PATH" >/dev/null
 qm set "$VM_ID" --ide2 "$STORAGE:cloudinit" >/dev/null
 qm set "$VM_ID" --boot order=virtio0 >/dev/null
 qm set "$VM_ID" --serial0 socket --vga serial0 >/dev/null
+qm set "$VM_ID" --ipconfig0 ip=dhcp >/dev/null
 
 echo -e "${GREEN}[5/6] Redimensionando para ${DISK_SIZE}G...${NC}"
 qm resize "$VM_ID" virtio0 "${DISK_SIZE}G" >/dev/null
