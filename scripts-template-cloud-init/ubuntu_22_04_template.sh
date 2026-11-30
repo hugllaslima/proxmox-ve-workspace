@@ -9,7 +9,7 @@ set -Eeuo pipefail
 #
 # Descrição:
 #   Este script automatiza a criação de um template de máquina virtual (VM)
-#   Ubuntu 22.04 (Jammy Jellyfish) utilizando Cloud-Init no Proxmox VE (versões 8.x.x e 9.x.x).
+#   Ubuntu 22.04 (Jammy Jellyfish) utilizando Cloud-Init no Proxmox VE (versões 7.x.x, 8.x.x e 9.x.x).
 #
 # Funcionalidades:
 #   - Coleta e validação de dados em tempo real (ID, Nome, Storage, Tamanho do disco).
@@ -34,7 +34,7 @@ set -Eeuo pipefail
 #   09/04/2026
 #
 # Pré-requisitos:
-#   - Acesso root no nó Proxmox VE (8.x.x ou 9.x.x).
+#   - Acesso root no nó Proxmox VE (7.x.x, 8.x.x ou 9.x.x).
 #   - Conexão com a internet para baixar a imagem cloud-init do Ubuntu.
 #   - Espaço suficiente no storage de destino para o disco da VM.
 #
@@ -61,6 +61,7 @@ set -Eeuo pipefail
 # Cores para facilitar a leitura
 GREEN='\033[0;32m'
 RED='\033[0;31m'
+YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 VM_ID=''
@@ -222,8 +223,33 @@ qm set "$VM_ID" --ide2 "$STORAGE:cloudinit" >/dev/null
 qm set "$VM_ID" --boot order=virtio0 >/dev/null
 qm set "$VM_ID" --serial0 socket --vga serial0 >/dev/null
 
-echo -e "${GREEN}[5/6] Redimensionando para ${DISK_SIZE}G...${NC}"
-qm resize "$VM_ID" virtio0 "${DISK_SIZE}G" >/dev/null
+echo -e "${GREEN}[5/6] Verificando redimensionamento de disco...${NC}"
+DISK_CONF=$(qm config "$VM_ID" | grep -E '^virtio0:')
+CURRENT_DISK_SIZE_GB=$(perl -e '
+    my $line = shift // "";
+    if ($line =~ /size=(\d+(?:\.\d+)?)([KMGTP])?/i) {
+        my ($val, $unit) = ($1, uc($2 // "B"));
+        my %mult = ("B" => 1/(1024**3), "K" => 1/(1024**2), "M" => 1/1024, "G" => 1, "T" => 1024, "P" => 1048576);
+        use POSIX qw(ceil);
+        print ceil($val * ($mult{$unit} // 1));
+    } else {
+        print 0;
+    }
+' "$DISK_CONF")
+
+if (( DISK_SIZE > CURRENT_DISK_SIZE_GB && CURRENT_DISK_SIZE_GB > 0 )); then
+    echo -e "Expandindo disco de ${CURRENT_DISK_SIZE_GB}G para ${DISK_SIZE}G..."
+    qm resize "$VM_ID" virtio0 "${DISK_SIZE}G" >/dev/null
+elif (( DISK_SIZE == CURRENT_DISK_SIZE_GB )); then
+    echo -e "O disco já possui o tamanho solicitado (${CURRENT_DISK_SIZE_GB} GB). Nenhum redimensionamento necessário."
+elif (( CURRENT_DISK_SIZE_GB > 0 )); then
+    echo -e "${YELLOW}Aviso: A imagem base importada possui ${CURRENT_DISK_SIZE_GB} GB e o tamanho solicitado foi ${DISK_SIZE} GB.${NC}"
+    echo -e "${YELLOW}O Proxmox VE não suporta redução de tamanho de disco (shrinking).${NC}"
+    echo -e "${YELLOW}O tamanho do disco será mantido em ${CURRENT_DISK_SIZE_GB} GB.${NC}"
+else
+    # Fallback caso não seja possível ler o tamanho atual via qm config
+    qm resize "$VM_ID" virtio0 "${DISK_SIZE}G" >/dev/null 2>&1 || true
+fi
 
 echo -e "\n${GREEN}=== Revisão das Configurações ===${NC}"
 qm config "$VM_ID"

@@ -1,12 +1,12 @@
 # ☁️ Scripts de Template Cloud-Init
 
-Este diretório contém scripts para automatizar a criação de templates de máquinas virtuais (VMs) utilizando Cloud-Init no Proxmox VE (totalmente compatível com as versões **8.x.x** e **9.x.x**).
+Este diretório contém scripts para automatizar a criação de templates de máquinas virtuais (VMs) utilizando Cloud-Init no Proxmox VE (totalmente compatível com as versões **7.x.x**, **8.x.x** e **9.x.x**).
 
 ## 🚀 Principais Funcionalidades e Validações em Tempo Real
 
 Todos os scripts contam com validações automáticas durante a execução:
 
-* **Compatibilidade Ampla (Proxmox VE 8.x.x e 9.x.x):** Suporte nativo em ambas as versões, sem necessidade de alterações ou pacotes extras.
+* **Compatibilidade Ampla (Proxmox VE 7.x.x, 8.x.x e 9.x.x):** Suporte nativo em todas as versões sem necessidade de alterações ou pacotes extras.
 * **Validação de ID em Tempo Real:** Garante que o ID informado seja numérico (100 a 999999999) e consulta o cluster (`pvesh get /cluster/resources --type vm`) para impedir duplicidade de IDs no ambiente.
 * **Nome Padrão do Template (Tecla 'Enter'):** O usuário pode apenas teclar `Enter` no prompt de nome para adotar o nome padrão sugerido para a distribuição (ex: `debian-12-template`, `ubuntu-24-04-template`) ou digitar um nome personalizado validado em tempo real.
 * **Validação de Storage em Tempo Real:** 
@@ -14,7 +14,7 @@ Todos os scripts contam com validações automáticas durante a execução:
   - Valida se o storage digitado existe e se está ativo (`active`).
   - Consulta a API Proxmox (`/storage/<nome>`) para certificar que o storage possui suporte a discos de máquina virtual (`content: images`), emitindo alerta imediato caso não suporte.
 * **Detecção Dinâmica do Volume de Disco:** Identifica o identificador exato criado pelo `qm importdisk` a partir da chave `unused0` da VM, garantindo funcionamento transparente em storages do tipo **Diretório, NFS, CIFS, LVM, LVM-Thin, ZFS e Ceph/RBD**.
-* **Validação do Tamanho do Disco:** Valida valores inteiros positivos em GB.
+* **Validação e Redimensionamento Inteligente (Proteção contra Shrinking):** O script detecta automaticamente o tamanho virtual da imagem original importada. Se o usuário solicitar um tamanho maior, o script expande o disco (`qm resize`). Se o usuário solicitar um tamanho menor ou igual ao da imagem base (como nos casos de imagens que já vêm com 37 GB, ex: Oracle Linux), o script mantém o tamanho original e avisa amigavelmente, impedindo que o Proxmox retorne o erro fatal `shrinking disks is not supported`.
 * **Resumo e Confirmação Prévia:** Antes de disparar qualquer download de imagem ou criação de recursos no Proxmox, o script exibe uma tela de resumo com todas as opções selecionadas (ID, Nome, Storage e Tamanho do disco) e solicita confirmação explícita (`s/n`), permitindo cancelar a operação sem nenhum impacto no ambiente caso algum dado tenha sido digitado incorretamente.
 * **Instruções Pós-Criação Atualizadas:** Caso o usuário opte por não converter o template de imediato, o script apresenta as instruções detalhadas de configuração (incluindo formato de DNS com espaços) e o comando exato de execução do script de sanitização correspondente em `cleanup-images/`.
 * **Tratamento Global de Erros:** Execução segura via `set -Eeuo pipefail` e `trap ERR`, alertando em qual linha o comando falhou e se a VM foi criada parcialmente.
@@ -32,8 +32,8 @@ Os scripts provisionam automaticamente os recursos de hardware das máquinas vir
 | **Debian 11** (`debian_11_template.sh`) | `debian-11-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Debian 12** (`debian_12_template.sh`) | `debian-12-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Debian 13** (`debian_13_template.sh`) | `debian-13-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
-| **Oracle Linux 8** (`oracle_linux_8_template.sh`) | `oracle-linux-8-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
-| **Oracle Linux 9** (`oracle_linux_9_template.sh`) | `oracle-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
+| **Oracle Linux 8** (`oracle_linux_8_template.sh`) | `oracle-linux-8-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
+| **Oracle Linux 9** (`oracle_linux_9_template.sh`) | `oracle-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
 | **Red Hat Enterprise Linux 8** (`rhel_8_template.sh`) | `rhel-8-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Red Hat Enterprise Linux 9** (`rhel_9_template.sh`) | `rhel-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Rocky Linux 9** (`rocky_linux_9_template.sh`) | `rocky-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
