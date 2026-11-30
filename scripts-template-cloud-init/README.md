@@ -659,6 +659,61 @@ Se desejar converter o disco da própria VM/Template para `.qcow2`:
 
 ---
 
+## 📦 Estrutura dos Discos no Storage e Migração entre Nós Proxmox (Backup/Restore)
+
+Ao visualizar o storage de discos de VM no Proxmox VE (por exemplo, na aba **VM Disks** do storage `vms-disk`), você notará que cada VM/Template possui **dois volumes criados**:
+
+1. `base-XXXX-disk-0.raw` (ou `vm-XXXX-disk-0.raw`): Disco com tamanho definido (ex: 20 GB), contendo o sistema operacional.
+2. `vm-XXXX-cloudinit.qcow2`: Disco de tamanho minúsculo (geralmente **4.00 MiB**).
+
+---
+
+### 🔍 O que é o disco de 4 MB (`vm-XXXX-cloudinit.qcow2`)?
+
+Este pequeno disco de 4 MB é o **Cloud-Init Drive** (unidade virtual conectada à porta `ide2` da VM). Ele é uma mídia virtual gerada automaticamente pelo Proxmox VE contendo:
+* O usuário e a senha cadastrados.
+* As chaves públicas SSH autorizadas.
+* As definições de rede (IP estático ou DHCP, DNS, Gateway).
+* O hostname e o identificador de instância da máquina (`instance-id`).
+
+> ⛔ **NUNCA EXCLUA ESSE DISCO DE 4 MB!**
+> 
+> Se você apagar o arquivo `vm-XXXX-cloudinit.qcow2` no storage:
+> - A VM/Template perderá a referência de hardware do Cloud-Init (`ide2: none`).
+> - Ao clonar essa máquina, o Proxmox **não conseguirá repassar os dados de rede, senhas e chaves SSH**, fazendo com que os futuros clones inicializem sem acesso remoto ou configurações de rede.
+
+---
+
+### 🔄 Como Funciona o Backup e a Migração de Templates para Outros Servidores Proxmox
+
+Uma dúvida muito frequente ao gerenciar múltiplos servidores Proxmox é: *"Preciso fazer backup dos dois volumes separadamente? Ao subir em outro nó Proxmox, vou precisar recadastrar senhas e chaves SSH?"*
+
+#### 1. O Backup é ÚNICO por Máquina Virtual (Não precisa fazer backup separado de volumes)
+* No Proxmox VE, você **nunca faz backup de discos individuais**, você faz o backup da **VM completa**.
+* Ao selecionar a VM Template (ex: `9000`) ➔ clicar em **Backup** ➔ **Backup now**:
+  * O Proxmox gera **apenas 1 único arquivo compactado** (`vzdump-qemu-9000-....vma.zst`).
+  * Esse único arquivo já empacota o disco principal de 20 GB, o disco de 4 MB do Cloud-Init e todo o arquivo de configuração de hardware e parâmetros da VM.
+  * O volume de 4 MB ocupa praticamente **zero espaço adicional** no arquivo compactado.
+
+#### 2. Os Usuários, Senhas e Chaves SSH são Preservados Automaticamente!
+* As configurações da aba Cloud-Init (User, Password, SSH Keys, DNS) ficam salvas no cabeçalho de configuração da VM (`/etc/pve/qemu-server/<VMID>.conf`).
+* Ao restaurar o backup em outro servidor Proxmox (via interface Web ou comando `qmrestore`):
+  * O Proxmox recria a máquina com os dois volumes no lugar exato.
+  * A aba **Cloud-Init** já virá **100% preenchida** com os mesmos usuários, senhas e chaves SSH configurados originalmente.
+
+#### 3. Passo a Passo para Subir o Template em Outro Proxmox
+1. **Fazer o Backup no Nó de Origem:**
+   - Selecione a VM/Template ➔ **Backup** ➔ **Backup now** (armazenado em storage NFS, SMB, USB ou PBS).
+2. **Restaurar no Nó de Destino:**
+   - Acesse o outro Proxmox ➔ selecione o arquivo de backup ➔ clique em **Restore**.
+   - Escolha o **Target Storage** do novo nó (pode ser qualquer tipo de storage: ZFS, LVM-Thin, Diretório ou Ceph). O Proxmox converte os formatos de disco automaticamente se necessário.
+3. **Reconverter em Template:**
+   - A VM será restaurada como uma máquina virtual comum (desligada).
+   - Clique com o botão direito sobre ela e selecione **"Convert to template"**.
+4. **Pronto!** O template já pode ser clonado imediatamente no novo nó, inclusive via automações com Ansible, AWX ou Terraform.
+
+---
+
 ## 🚀 Como Criar uma VM a partir do Template (Full Clone)
 
 Depois que o seu template estiver pronto, você nunca deve iniciá-lo diretamente. O processo correto é criar um clone desse template. Siga os passos abaixo na interface (GUI) do Proxmox:
