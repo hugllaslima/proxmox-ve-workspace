@@ -275,7 +275,7 @@ else
     echo -e "--------------------------------------------------------------------------------------"
     echo -e "1. Selecione a VM criada (${GREEN}$VM_ID${NC}) e vá até a aba ${GREEN}Cloud-Init${NC}."
     echo -e "2. Preencha os campos conforme necessário:"
-    echo -e "   - ${GREEN}User${NC}: cloud-user (O usuário padrão adotado em provedores de nuvem para a Família Red Hat)"
+    echo -e "   - ${GREEN}User${NC}: almalinux (ou cloud-user - padrão oficial da nuvem)"
     echo -e "   - ${GREEN}Password${NC}: sua_senha (Senha do Servidor)"
     echo -e "   - ${GREEN}DNS Servers${NC}: IPs dos servidores DNS separados por espaço (ex: 10.10.10.1 10.10.10.2)"
     echo -e "   - ${GREEN}SSH Public Key${NC}: Cole sua chave id_rsa.pub (Se for mais de uma, cole uma abaixo da outra)"

@@ -32,8 +32,8 @@ Os scripts provisionam automaticamente os recursos de hardware das máquinas vir
 | **Debian 11** (`debian_11_template.sh`) | `debian-11-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Debian 12** (`debian_12_template.sh`) | `debian-12-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Debian 13** (`debian_13_template.sh`) | `debian-13-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
-| **Oracle Linux 8** (`oracle_linux_8_template.sh`) | `oracle-linux-8-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
-| **Oracle Linux 9** (`oracle_linux_9_template.sh`) | `oracle-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
+| **Oracle Linux 8** (`oracle_linux_8_template.sh`) | `oracle-linux-8-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 40 GB) |
+| **Oracle Linux 9** (`oracle_linux_9_template.sh`) | `oracle-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 40 GB) |
 | **Red Hat Enterprise Linux 8** (`rhel_8_template.sh`) | `rhel-8-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Red Hat Enterprise Linux 9** (`rhel_9_template.sh`) | `rhel-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Rocky Linux 9** (`rocky_linux_9_template.sh`) | `rocky-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
@@ -552,7 +552,10 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
    - **User**: O nome do usuário principal que será criado nas futuras VMs clonadas. Você pode colocar qualquer nome que quiser (ex: `admin`, `seu_nome`). No entanto, se você deseja manter a compatibilidade com o padrão adotado em provedores de nuvem pública (como a AWS), sugerimos os seguintes usuários padrão:
      - **Ubuntu**: `ubuntu`
      - **Debian**: `debian`
-     - **Família Red Hat (RHEL, AlmaLinux, Rocky, CentOS)**: `cloud-user`
+     - **AlmaLinux**: `almalinux` *(ou `cloud-user`)*
+     - **Rocky Linux**: `rocky` *(ou `cloud-user`)*
+     - **CentOS Stream**: `cloud-user` *(ou `centos`)*
+     - **Red Hat Enterprise Linux (RHEL)**: `cloud-user`
      - **Oracle Linux**: `opc`
      - **Alpine Linux**: `alpine`
    - **Password**: *sua_senha_forte* (senha de root/administrador do servidor).
