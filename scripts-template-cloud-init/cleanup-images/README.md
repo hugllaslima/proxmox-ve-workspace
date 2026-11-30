@@ -29,6 +29,14 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
    - **Via Console do Proxmox (noVNC):** Login com o usuário e senha definidos na aba Cloud-Init.
    - **Via SSH:** Requer autenticação por **chave pública SSH** (definida previamente no Cloud-Init), pois as imagens oficiais Cloud-Init desabilitam o login SSH por senha por padrão de fábrica.
 2. Copie o script correspondente para dentro da VM.
+   > 💡 **Dica sobre o editor de texto (`nano`):**  
+   > Caso você prefira criar o arquivo dentro da VM colando o código com o editor `nano`:
+   > - Em distribuições **Oracle Linux e Família Red Hat** (Oracle Linux 8/9, RHEL 8/9, AlmaLinux, Rocky Linux, CentOS), o `nano` não vem pré-instalado de fábrica (apenas o `vi`). Instale-o facilmente antes com:
+   >   ```bash
+   >   sudo dnf install -y nano
+   >   ```
+   > - No **Alpine Linux**: `sudo apk add nano` (caso queira usar o nano no lugar do vi).
+   > - No **Debian e Ubuntu**: O editor `nano` já vem pré-instalado por padrão.
 3. Execute o script desativando a gravação de histórico da sessão atual:
    ```bash
    unset HISTFILE && history -c && sudo bash nome_do_script.sh

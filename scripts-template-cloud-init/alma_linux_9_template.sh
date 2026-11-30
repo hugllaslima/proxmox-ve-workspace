@@ -283,6 +283,7 @@ else
     echo -e "3. ${GREEN}**ATENÇÃO**${NC} - Clique em ${GREEN}Regenerate Image${NC} para salvar as configurações do Cloud-Init."
     echo -e "4. Ligue a VM e acesse via Console (noVNC) ou SSH (com a chave cadastrada)."
     echo -e "5. Copie e execute o script de limpeza correspondente (${GREEN}rhel_versions_clean.sh${NC}):"
+    echo -e "   (Dica: Para colar usando o editor nano, instale-o antes com: ${GREEN}sudo dnf install -y nano${NC})"
     echo -e "   ${GREEN}$ unset HISTFILE && history -c && sudo bash rhel_versions_clean.sh${NC}"
     echo -e "   (O script instala o qemu-guest-agent, reseta machine-id, limpa logs/histórico e desliga a VM)"
     echo -e "6. Com a VM desligada, clique com o botão direito na VM e selecione ${GREEN}Convert to Template${NC}."

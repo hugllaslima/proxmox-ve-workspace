@@ -578,7 +578,14 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
    - **Via Console do Proxmox (noVNC):** Login com o usuário e a **Password** definidos no Cloud-Init (recomendado caso não utilize chave SSH).
    - **Via SSH:** Conecte usando sua chave SSH privada (`ssh usuario@ip_da_vm`).
    
-   Em seguida, copie e execute o **script de limpeza** correspondente ao sistema operacional, disponível em [`cleanup-images/`](./cleanup-images/). Recomendamos executar o comando chamando diretamente com o interpretador e limpando o buffer de memória do shell:
+   Em seguida, copie e execute o **script de limpeza** correspondente ao sistema operacional, disponível em [`cleanup-images/`](./cleanup-images/).
+   
+   > 💡 **Dica sobre o editor `nano`:** Se você for criar o arquivo do script de limpeza colando o texto com o `nano`, lembre-se que no **Oracle Linux e Família Red Hat (RHEL, Alma, Rocky, CentOS)** o `nano` não vem pré-instalado (apenas o `vi`). Você pode instalá-lo rapidamente com:
+   > ```bash
+   > sudo dnf install -y nano
+   > ```
+   
+   Recomendamos executar o comando chamando diretamente com o interpretador e limpando o buffer de memória do shell:
    ```bash
    unset HISTFILE && history -c && sudo bash nome_do_script.sh
    ```
