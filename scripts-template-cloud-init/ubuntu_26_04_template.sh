@@ -171,7 +171,7 @@ IMAGE_DIR="/var/lib/vz/template/iso"
 IMAGE_NAME="resolute-server-cloudimg-amd64.img"
 
 # URL da imagem Cloud-Init do Ubuntu 26.04 (Resolute)
-IMAGE_URL="https://cloud-images.ubuntu.com/buildd/daily/resolute/current/$IMAGE_NAME"
+IMAGE_URL="https://cloud-images.ubuntu.com/daily/server/resolute/current/$IMAGE_NAME"
 
 echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem Ubuntu 26.04...${NC}"
 mkdir -p "$IMAGE_DIR"

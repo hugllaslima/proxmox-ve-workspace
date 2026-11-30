@@ -488,7 +488,7 @@ scripts-template-cloud-init/
   - Download automático da imagem diária oficial `resolute-server-cloudimg-amd64.img`.
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - Ajuste automático das configurações de hardware necessárias para o Cloud-Init.
-  - Instruções de pós-instalação para comandos `apt` e limpeza do sistema.
+  - Instruções de pós-instalação e sanitização do sistema via script de limpeza.
 
 - **Como Utilizar**:
   1. **Tornar o script executável**:
