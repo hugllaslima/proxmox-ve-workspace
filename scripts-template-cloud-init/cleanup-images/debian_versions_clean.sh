@@ -15,27 +15,28 @@ EOF
     echo 'Acquire::Check-Valid-Until "false";' | sudo tee /etc/apt/apt.conf.d/99archive > /dev/null
 fi
 
-# Corrige o travamento de 5 minutos do boot por eth0 inexistente no Debian 10
+# Se for Debian 11 (Bullseye - EOL/Arquivado), ajusta os repositórios para archive.debian.org
+if grep -qi 'bullseye' /etc/os-release 2>/dev/null; then
+    echo "Debian 11 (Bullseye) detectado: ajustando repositórios para archive.debian.org..."
+    sudo tee /etc/apt/sources.list > /dev/null << 'EOF'
+deb http://archive.debian.org/debian bullseye main contrib non-free
+deb http://archive.debian.org/debian-security bullseye-security main contrib non-free
+deb http://archive.debian.org/debian bullseye-updates main contrib non-free
+EOF
+    echo 'Acquire::Check-Valid-Until "false";' | sudo tee /etc/apt/apt.conf.d/99archive > /dev/null
+fi
+
+# Corrige o travamento de 5 minutos do boot por eth0 inexistente no Debian 10/11
 if [ -f /etc/network/interfaces ]; then
     sudo sed -i 's/^auto eth0/# auto eth0/' /etc/network/interfaces
     sudo sed -i 's/^iface eth0 inet dhcp/allow-hotplug eth0\nallow-hotplug ens18\niface ens18 inet dhcp/' /etc/network/interfaces 2>/dev/null || true
 fi
 
 # Instala o QEMU Guest Agent e habilita o serviço no systemd
-# Garantir repositórios corretos para Debian 11 (Bullseye)
-if grep -qi 'bullseye' /etc/os-release 2>/dev/null; then
-    echo "Debian 11 (Bullseye) detectado: verificando repositórios..."
-    # Adiciona linhas de repositório principais se ausentes
-    if ! grep -q '^deb .*deb\.debian\.org.*bullseye' /etc/apt/sources.list; then
-        sudo tee -a /etc/apt/sources.list > /dev/null <<'EOF'
-deb http://deb.debian.org/debian bullseye main contrib non-free
-deb http://security.debian.org/debian-security bullseye-security main contrib non-free
-deb http://deb.debian.org/debian bullseye-updates main contrib non-free
-EOF
-    fi
+sudo apt update && sudo apt install -y qemu-guest-agent
+if systemctl list-unit-files | grep -q 'qemu-guest-agent'; then
+    sudo systemctl enable --now qemu-guest-agent
 fi
-sudo apt update && sudo apt install -y qemu-guest-agent || echo "qemu-guest-agent não disponível, prosseguindo sem ele."
-sudo systemctl enable --now qemu-guest-agent || true
 
 # Limpeza do cache do APT e remoção de pacotes órfãos
 sudo apt clean && sudo apt autoremove -y
