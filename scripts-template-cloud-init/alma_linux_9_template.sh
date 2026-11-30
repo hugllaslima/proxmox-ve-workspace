@@ -183,8 +183,8 @@ else
     echo "Imagem já existe no diretório."
 fi
 
-echo -e "${GREEN}[2/6] Criando a estrutura da VM (2 CPU, 2GB RAM)...${NC}"
-qm create "$VM_ID" --name "$VM_NAME" --memory 2048 --cores 2 --net0 virtio,bridge=vmbr0 --ostype l26 --agent 1
+echo -e "${GREEN}[2/6] Criando a estrutura da VM (2 CPU, 2GB RAM, CPU Host)...${NC}"
+qm create "$VM_ID" --name "$VM_NAME" --memory 2048 --cores 2 --cpu host --net0 virtio,bridge=vmbr0 --ostype l26 --agent 1
 VM_CREATED=1
 
 echo -e "${GREEN}[3/6] Importando disco (isso pode demorar um pouco)...${NC}"

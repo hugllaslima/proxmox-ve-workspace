@@ -50,6 +50,9 @@ Se você desejar que o template seja criado com valores diferentes de CPU e Mem�
  qm create "$VM_ID" --name "$VM_NAME" --memory 4096 --cores 4 ...
 ```
 
+> 💡 **Tipo de Processador (CPU Type: `host`):**
+> As distribuições da geração 9 (**Oracle Linux 9**, **RHEL 9**, **AlmaLinux 9**, **Rocky Linux 9** e **CentOS Stream 9**) exigem obrigatoriamente suporte à microarquitetura **x86-64-v2** (instruções SSE4.2, POPCNT, etc.). Por essa razão, os scripts dessas distribuições configuram nativamente a flag `--cpu host`, garantindo máxima performance e impedindo que ocorra o erro de `Kernel Panic (Attempted to kill init)` causado pelo processador virtual legado padrão (`kvm64`).
+
 ## 📂 Estrutura de Diretórios
 
 ```text
