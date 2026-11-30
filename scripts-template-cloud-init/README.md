@@ -681,3 +681,15 @@ Depois que o seu template estiver pronto, você nunca deve iniciá-lo diretament
 - A imagem baixada será armazenada no diretório `/var/lib/vz/template/iso`.
 - A VM resultante será convertida em template e **não poderá ser iniciada diretamente**. Para utilizá-la, você deve criar um clone a partir deste template e então definir os parâmetros do Cloud-Init.
 - 💡 **DICA DE OURO (Full Clone vs Linked Clone):** Quando for clonar o template para criar uma nova VM, escolha sempre a opção **"Full Clone"** (Clone Completo). Isso garante que a nova VM tenha seu próprio disco independente. Se você usar o *Linked Clone*, a nova VM ficará eternamente dependente do disco do template, o que pode causar problemas graves se você excluir ou alterar o template no futuro.
+
+## 🛠️ Editando DNS após limpeza
+
+Para ajustar o DNS de uma VM/template após rodar o script de limpeza, veja o guia completo em **[DNS_editing.md](file:///C:/Users/hugllaslima/.gemini/antigravity/brain/66cccbb7-7111-42eb-86ff-b0885f47267f/DNS_editing.md)**.
+
+*Resumo rápido:* 
+- Acesse a VM (`pct exec` ou `ssh`).
+- Edite `/etc/resolv.conf` com `nano`.
+- Para tornar a mudança persistente, crie `/etc/cloud/cloud.cfg.d/99-disable-resolvconf.cfg` contendo `resolv_conf: { generate: false }`.
+- Re‑execute o script de limpeza, removendo a recriação automática do `resolv.conf` ou usando a flag `--skip-dns`.
+
+> **Nota:** Caso sua rede use DHCP, configure o DNS no servidor DHCP para evitar edições manuais.
