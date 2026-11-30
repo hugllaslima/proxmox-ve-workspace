@@ -177,10 +177,12 @@ IMAGE_URL="https://access.cdn.redhat.com/content/origin/files/sha256/88/88d13f9c
 echo -e "\n${GREEN}[1/6] Verificando imagem RHEL 8...${NC}"
 mkdir -p "$IMAGE_DIR"
 
-if [ ! -f "$IMAGE_DIR/$IMAGE_NAME" ]; then
+if [ ! -s "$IMAGE_DIR/$IMAGE_NAME" ]; then
+    rm -f "$IMAGE_DIR/$IMAGE_NAME"
     echo -e "${YELLOW}Aviso: A imagem do RHEL geralmente requer autenticação no Portal Red Hat para download.${NC}"
     echo -e "Tentando baixar de uma URL pública (isso pode falhar)..."
     wget -O "$IMAGE_DIR/$IMAGE_NAME" "$IMAGE_URL" || { 
+        rm -f "$IMAGE_DIR/$IMAGE_NAME"
         echo -e "${RED}Erro ao baixar a imagem automaticamente!${NC}"
         echo -e "Por favor, baixe a imagem KVM Guest Image do RHEL 8 manualmente do Portal Red Hat:"
         echo -e "https://access.redhat.com/downloads/"

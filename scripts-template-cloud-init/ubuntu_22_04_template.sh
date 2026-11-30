@@ -174,8 +174,9 @@ IMAGE_URL="https://cloud-images.ubuntu.com/jammy/current/$IMAGE_NAME"
 
 echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem Ubuntu 22.04...${NC}"
 mkdir -p "$IMAGE_DIR"
-if [ ! -f "$IMAGE_DIR/$IMAGE_NAME" ]; then
-    wget -O "$IMAGE_DIR/$IMAGE_NAME" "$IMAGE_URL" || { echo -e "${RED}Erro ao baixar imagem!${NC}"; exit 1; }
+if [ ! -s "$IMAGE_DIR/$IMAGE_NAME" ]; then
+    rm -f "$IMAGE_DIR/$IMAGE_NAME"
+    wget -O "$IMAGE_DIR/$IMAGE_NAME" "$IMAGE_URL" || { rm -f "$IMAGE_DIR/$IMAGE_NAME"; echo -e "${RED}Erro ao baixar imagem!${NC}"; exit 1; }
 else
     echo "Imagem já existe no diretório."
 fi

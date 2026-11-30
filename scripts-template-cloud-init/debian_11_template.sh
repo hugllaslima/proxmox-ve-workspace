@@ -175,8 +175,9 @@ IMAGE_URL="https://cloud.debian.org/images/cloud/bullseye/latest/debian-11-gener
 
 echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem Debian 11...${NC}"
 mkdir -p "$IMAGE_DIR"
-if [ ! -f "$IMAGE_DIR/$IMAGE_NAME" ]; then
-    wget -O "$IMAGE_DIR/$IMAGE_NAME" "$IMAGE_URL" || { echo -e "${RED}Erro ao baixar imagem!${NC}"; exit 1; }
+if [ ! -s "$IMAGE_DIR/$IMAGE_NAME" ]; then
+    rm -f "$IMAGE_DIR/$IMAGE_NAME"
+    wget -O "$IMAGE_DIR/$IMAGE_NAME" "$IMAGE_URL" || { rm -f "$IMAGE_DIR/$IMAGE_NAME"; echo -e "${RED}Erro ao baixar imagem!${NC}"; exit 1; }
 else
     echo "Imagem já existe no diretório."
 fi
