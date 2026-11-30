@@ -32,8 +32,8 @@ Os scripts provisionam automaticamente os recursos de hardware das máquinas vir
 | **Debian 11** (`debian_11_template.sh`) | `debian-11-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Debian 12** (`debian_12_template.sh`) | `debian-12-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Debian 13** (`debian_13_template.sh`) | `debian-13-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
-| **Oracle Linux 8** (`oracle_linux_8_template.sh`) | `oracle-linux-8-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 40 GB) |
-| **Oracle Linux 9** (`oracle_linux_9_template.sh`) | `oracle-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 40 GB) |
+| **Oracle Linux 8** (`oracle_linux_8_template.sh`) | `oracle-linux-8-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
+| **Oracle Linux 9** (`oracle_linux_9_template.sh`) | `oracle-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
 | **Red Hat Enterprise Linux 8** (`rhel_8_template.sh`) | `rhel-8-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Red Hat Enterprise Linux 9** (`rhel_9_template.sh`) | `rhel-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Rocky Linux 9** (`rocky_linux_9_template.sh`) | `rocky-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
