@@ -22,8 +22,20 @@ if [ -f /etc/network/interfaces ]; then
 fi
 
 # Instala o QEMU Guest Agent e habilita o serviço no systemd
-sudo apt update && sudo apt install -y qemu-guest-agent
-sudo systemctl enable --now qemu-guest-agent
+# Garantir repositórios corretos para Debian 11 (Bullseye)
+if grep -qi 'bullseye' /etc/os-release 2>/dev/null; then
+    echo "Debian 11 (Bullseye) detectado: verificando repositórios..."
+    # Adiciona linhas de repositório principais se ausentes
+    if ! grep -q '^deb .*deb\.debian\.org.*bullseye' /etc/apt/sources.list; then
+        sudo tee -a /etc/apt/sources.list > /dev/null <<'EOF'
+deb http://deb.debian.org/debian bullseye main contrib non-free
+deb http://security.debian.org/debian-security bullseye-security main contrib non-free
+deb http://deb.debian.org/debian bullseye-updates main contrib non-free
+EOF
+    fi
+fi
+sudo apt update && sudo apt install -y qemu-guest-agent || echo "qemu-guest-agent não disponível, prosseguindo sem ele."
+sudo systemctl enable --now qemu-guest-agent || true
 
 # Limpeza do cache do APT e remoção de pacotes órfãos
 sudo apt clean && sudo apt autoremove -y
