@@ -224,23 +224,64 @@ qm set "$VM_ID" --ide2 "$STORAGE:cloudinit" >/dev/null
 qm set "$VM_ID" --boot order=virtio0 >/dev/null
 qm set "$VM_ID" --serial0 socket --vga serial0 >/dev/null
 
+get_virtio0_size_gb() {
+    local disk_conf
+    disk_conf=$(qm config "$VM_ID" | grep -E '^virtio0:' || true)
+    perl -e '
+        my $line = shift // "";
+        if ($line =~ /size=(\d+(?:\.\d+)?)([KMGTP])?/i) {
+            my ($val, $unit) = ($1, uc($2 // "B"));
+            my %mult = ("B" => 1/(1024**3), "K" => 1/(1024**2), "M" => 1/1024, "G" => 1, "T" => 1024, "P" => 1048576);
+            use POSIX qw(ceil);
+            print ceil($val * ($mult{$unit} // 1));
+        } else {
+            print 0;
+        }
+    ' "$disk_conf"
+}
+
 echo -e "${GREEN}[5/6] Verificando redimensionamento de disco...${NC}"
-DISK_CONF=$(qm config "$VM_ID" | grep -E '^virtio0:')
-CURRENT_DISK_SIZE_GB=$(perl -e '
-    my $line = shift // "";
-    if ($line =~ /size=(\d+(?:\.\d+)?)([KMGTP])?/i) {
-        my ($val, $unit) = ($1, uc($2 // "B"));
-        my %mult = ("B" => 1/(1024**3), "K" => 1/(1024**2), "M" => 1/1024, "G" => 1, "T" => 1024, "P" => 1048576);
-        use POSIX qw(ceil);
-        print ceil($val * ($mult{$unit} // 1));
-    } else {
-        print 0;
-    }
-' "$DISK_CONF")
+CURRENT_DISK_SIZE_GB=$(get_virtio0_size_gb)
 
 if (( DISK_SIZE > CURRENT_DISK_SIZE_GB && CURRENT_DISK_SIZE_GB > 0 )); then
+    echo -e "Sincronizando dados em disco antes do redimensionamento..."
+    sync
     echo -e "Expandindo disco de ${CURRENT_DISK_SIZE_GB}G para ${DISK_SIZE}G..."
-    qm resize "$VM_ID" virtio0 "${DISK_SIZE}G" >/dev/null
+    RESIZE_OK=0
+    for attempt in 1 2 3; do
+        qm resize "$VM_ID" virtio0 "${DISK_SIZE}G" >/dev/null || true
+        NEW_DISK_SIZE_GB=$(get_virtio0_size_gb)
+        if (( NEW_DISK_SIZE_GB >= DISK_SIZE )); then
+            RESIZE_OK=1
+            break
+        fi
+        echo -e "${YELLOW}Aviso: tentativa ${attempt}/3 de redimensionamento falhou ou expirou (timeout de I/O). Aguardando storage...${NC}"
+        sync
+        sleep 5
+    done
+
+    if (( RESIZE_OK == 0 )); then
+        VOL_PATH=$(pvesm path "$DISK_PATH" 2>/dev/null || true)
+        if [[ -n "$VOL_PATH" && -f "$VOL_PATH" ]] && command -v qemu-img >/dev/null 2>&1; then
+            echo -e "${YELLOW}Aplicando fallback direto com qemu-img resize (contornando timeout curto do Proxmox)...${NC}"
+            case "$VOL_PATH" in
+                *.qcow2) qemu-img resize -f qcow2 "$VOL_PATH" "${DISK_SIZE}G" ;;
+                *.raw)   qemu-img resize -f raw "$VOL_PATH" "${DISK_SIZE}G" ;;
+                *)       qemu-img resize "$VOL_PATH" "${DISK_SIZE}G" ;;
+            esac
+            sync
+            qm rescan --vmid "$VM_ID" >/dev/null
+            NEW_DISK_SIZE_GB=$(get_virtio0_size_gb)
+            if (( NEW_DISK_SIZE_GB >= DISK_SIZE )); then
+                RESIZE_OK=1
+            fi
+        fi
+    fi
+
+    if (( RESIZE_OK == 0 )); then
+        echo -e "${RED}Erro: não foi possível redimensionar o disco virtio0 da VM $VM_ID para ${DISK_SIZE}G.${NC}" >&2
+        exit 1
+    fi
 elif (( DISK_SIZE == CURRENT_DISK_SIZE_GB )); then
     echo -e "O disco já possui o tamanho solicitado (${CURRENT_DISK_SIZE_GB} GB). Nenhum redimensionamento necessário."
 elif (( CURRENT_DISK_SIZE_GB > 0 )); then
@@ -249,6 +290,7 @@ elif (( CURRENT_DISK_SIZE_GB > 0 )); then
     echo -e "${YELLOW}O tamanho do disco será mantido em ${CURRENT_DISK_SIZE_GB} GB.${NC}"
 else
     # Fallback caso não seja possível ler o tamanho atual via qm config
+    sync
     qm resize "$VM_ID" virtio0 "${DISK_SIZE}G" >/dev/null 2>&1 || true
 fi
 
