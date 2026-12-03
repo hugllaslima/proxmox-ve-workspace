@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# ==============================================================================
+# ===================================================================================
 # Script: rhel_versions_clean.sh
-# Descrição: Script de sanitização e preparação para RHEL, AlmaLinux e Rocky.
+# Descrição: Script de sanitização e preparação para RHEL, AlmaLinux, Rocky e CentOS.
 #            Instala qemu-guest-agent, limpa logs, cache e histórico.
-# ==============================================================================
+# ===================================================================================
 
 # Aguarda o Cloud-Init finalizar a configuração inicial de rede/DNS (limite de 20s para não travar em upgrades/metadata)
 if command -v cloud-init >/dev/null 2>&1; then
