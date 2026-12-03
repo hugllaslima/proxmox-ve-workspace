@@ -82,6 +82,72 @@ done
 
 echo -e "${GREEN}=== Proxmox Cloud-Init Template Creator (Oracle Linux 10) ===${NC}"
 
+# Verificação obrigatória de suporte x86-64-v3 na CPU do host Proxmox
+CPU_MODEL=$(awk -F: '/^model name/ {gsub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo 2>/dev/null || echo "Desconhecido")
+CPU_FLAGS=$(awk -F: '/^flags/ {print " " $2 " "; exit}' /proc/cpuinfo 2>/dev/null || true)
+CPU_SUPPORTS_V3=1
+for req_flag in avx avx2 bmi1 bmi2 fma f16c movbe xsave; do
+    if [[ "$CPU_FLAGS" != *" $req_flag "* ]]; then
+        CPU_SUPPORTS_V3=0
+        break
+    fi
+done
+if [[ "$CPU_FLAGS" != *" abm "* && "$CPU_FLAGS" != *" lzcnt "* ]]; then
+    CPU_SUPPORTS_V3=0
+fi
+
+echo -e "CPU do nó Proxmox detectada: ${GREEN}${CPU_MODEL}${NC}"
+if (( CPU_SUPPORTS_V3 == 1 )); then
+    echo -e "CPU moderna compatível com ${GREEN}x86-64-v3${NC}. Prosseguindo automaticamente com a imagem padrão..."
+    DISTRO_LABEL="Oracle Linux 10 (Update 1 - x86_64 v3)"
+    DEFAULT_VM_NAME="oracle-linux-10-template"
+    IMAGE_NAME="OL10U1_x86_64-kvm-b291.qcow2"
+    IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL10/u1/x86_64/$IMAGE_NAME"
+else
+    echo -e "${YELLOW}Aviso: Esta CPU (${CPU_MODEL}) é de geração anterior e NÃO suporta x86-64-v3 (AVX2/BMI/FMA).${NC}"
+    echo -e "${YELLOW}O Oracle Linux 10 não possui build x86_64_v2 e entrará em loop de boot neste servidor.${NC}"
+    echo -e "\nOpções disponíveis:"
+    echo -e "  1) ${GREEN}Oracle Linux 9 (Update 8)${NC}  - Versão compatível com esta CPU x86-64-v2 (suporte até 2032) (Recomendado)"
+    echo -e "  2) ${GREEN}Oracle Linux 8 (Update 10)${NC} - Versão 8 compatível com esta CPU (suporte até 2029)"
+    echo -e "  3) ${YELLOW}Oracle Linux 10 (x86_64 v3)${NC} - Apenas se for exportar/migrar para outro nó com CPU moderna"
+    echo -e "  4) ${RED}Cancelar e sair${NC} (Dica: use ./alma_linux_10_template.sh caso precise da série 10 nesta CPU)"
+
+    while true; do
+        read -r -p "Escolha uma opção [1, 2, 3 ou 4] (Tecle 'Enter' para \"1\"): " ARCH_CHOICE
+        ARCH_CHOICE="${ARCH_CHOICE:-1}"
+        case "$ARCH_CHOICE" in
+            1)
+                DISTRO_LABEL="Oracle Linux 9 (Update 8)"
+                DEFAULT_VM_NAME="oracle-linux-9-template"
+                IMAGE_NAME="OL9U8_x86_64-kvm-b293.qcow2"
+                IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL9/u8/x86_64/$IMAGE_NAME"
+                break
+                ;;
+            2)
+                DISTRO_LABEL="Oracle Linux 8 (Update 10)"
+                DEFAULT_VM_NAME="oracle-linux-8-template"
+                IMAGE_NAME="OL8U10_x86_64-kvm-b287.qcow2"
+                IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL8/u10/x86_64/$IMAGE_NAME"
+                break
+                ;;
+            3)
+                DISTRO_LABEL="Oracle Linux 10 (Update 1 - x86_64 v3)"
+                DEFAULT_VM_NAME="oracle-linux-10-template"
+                IMAGE_NAME="OL10U1_x86_64-kvm-b291.qcow2"
+                IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL10/u1/x86_64/$IMAGE_NAME"
+                break
+                ;;
+            4)
+                echo -e "${RED}Operação cancelada pelo usuário.${NC}"
+                exit 0
+                ;;
+            *)
+                echo -e "${RED}Erro: escolha somente 1, 2, 3 ou 4.${NC}"
+                ;;
+        esac
+    done
+fi
+
 # 1. Pergunta o ID da VM
 while true; do
     read -r -p "Digite o ID para a nova VM Template (ex: 9005): " VM_ID
@@ -106,8 +172,8 @@ done
 
 # 2. Pergunta o Nome da VM
 while true; do
-    read -r -p "Digite o Nome para o Template (Tecle 'Enter' para \"oracle-linux-10-template\"): " VM_NAME
-    VM_NAME="${VM_NAME:-oracle-linux-10-template}"
+    read -r -p "Digite o Nome para o Template (Tecle 'Enter' para \"${DEFAULT_VM_NAME}\"): " VM_NAME
+    VM_NAME="${VM_NAME:-$DEFAULT_VM_NAME}"
     if [[ ! "$VM_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ ]]; then
         echo -e "${RED}Erro: informe um nome de 1 a 63 caracteres, começando por letra ou número e usando apenas letras, números, ponto, hífen ou sublinhado.${NC}"
         continue
@@ -150,10 +216,11 @@ done
 
 # 5. Resumo e Confirmação de Início
 echo -e "\n${GREEN}=== Resumo das Configurações do Template ===${NC}"
-echo -e "ID da VM:         ${GREEN}$VM_ID${NC}"
-echo -e "Nome do Template: ${GREEN}$VM_NAME${NC}"
-echo -e "Storage Alvo:     ${GREEN}$STORAGE${NC}"
-echo -e "Tamanho do Disco: ${GREEN}${DISK_SIZE} GB${NC}"
+echo -e "ID da VM:           ${GREEN}$VM_ID${NC}"
+echo -e "Nome do Template:   ${GREEN}$VM_NAME${NC}"
+echo -e "Imagem Selecionada: ${GREEN}$DISTRO_LABEL ($IMAGE_NAME)${NC}"
+echo -e "Storage Alvo:       ${GREEN}$STORAGE${NC}"
+echo -e "Tamanho do Disco:   ${GREEN}${DISK_SIZE} GB${NC}"
 echo -e "============================================"
 while true; do
     read -r -p "As configurações acima estão corretas? Deseja iniciar a criação? (s/n): " START_CONFIRM
@@ -172,12 +239,8 @@ fi
 
 
 IMAGE_DIR="/var/lib/vz/template/iso"
-IMAGE_NAME="OL10U1_x86_64-kvm-b291.qcow2"
 
-# URL da imagem Cloud-Init do Oracle Linux 10 (Update 1)
-IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL10/u1/x86_64/$IMAGE_NAME"
-
-echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem Oracle Linux 10...${NC}"
+echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem ${DISTRO_LABEL}...${NC}"
 mkdir -p "$IMAGE_DIR"
 if [ ! -s "$IMAGE_DIR/$IMAGE_NAME" ]; then
     rm -f "$IMAGE_DIR/$IMAGE_NAME"

@@ -53,8 +53,45 @@ Se você desejar que o template seja criado com valores diferentes de CPU e Mem�
  qm create "$VM_ID" --name "$VM_NAME" --memory 4096 --cores 4 ...
 ```
 
-> 💡 **Tipo de Processador (CPU Type: `host`):**
-> As distribuições da geração 9 (**Oracle Linux 9**, **RHEL 9**, **AlmaLinux 9**, **Rocky Linux 9** e **CentOS Stream 9**) exigem obrigatoriamente suporte à microarquitetura **x86-64-v2** (instruções SSE4.2, POPCNT, etc.), e as da geração 10 (**Oracle Linux 10**, **AlmaLinux 10** e **Rocky Linux 10**) exigem **x86-64-v3** (instruções AVX2). Por essa razão, os scripts dessas distribuições configuram nativamente a flag `--cpu host`, garantindo máxima performance e impedindo que ocorra o erro de `Kernel Panic (Attempted to kill init)` causado pelo processador virtual legado padrão (`kvm64`).
+> 💡 **Tipo de Processador (CPU Type: `host`) e Compatibilidade `x86-64-v2` vs `x86-64-v3`:**
+> - **Geração 9** (**Oracle Linux 9**, **RHEL 9**, **AlmaLinux 9**, **Rocky Linux 9** e **CentOS Stream 9**): exigem suporte à microarquitetura **x86-64-v2** (SSE4.2, POPCNT — compatível com servidores Intel Xeon a partir da série 5500/5600 Westmere e mais novos).
+> - **Geração 10** (**Oracle Linux 10**, **Rocky Linux 10** e **AlmaLinux 10** padrão): exigem **x86-64-v3** (AVX2, BMI1/2, FMA — Intel Haswell / Xeon E5 v3+ ou AMD Ryzen/EPYC). Nos scripts `alma_linux_10_template.sh`, `oracle_linux_10_template.sh` e `rocky_linux_10_template.sh`, se a CPU física suportar `x86-64-v3`, o script segue direto com a imagem padrão moderna; caso detecte uma CPU mais antiga (como Intel Xeon E5620 / `x86-64-v2`), oferece automaticamente a escolha da imagem compatível (`AlmaLinux 10 x86_64_v2` ou versões 8/9 equivalentes).
+> - **Exceção para CPUs antigas na Geração 10 (`AlmaLinux 10 x86_64_v2`):** Entre as distribuições da geração 10, apenas o AlmaLinux publica oficialmente a variante **`x86_64_v2`**, que funciona tanto em CPUs antigas (ex: Xeon E5620) quanto em servidores modernos!
+> - Todos os scripts das gerações 9 e 10 configuram nativamente `--cpu host`, garantindo máxima performance e evitando erros de `Kernel Panic` causados pelo processador virtual padrão (`kvm64`).
+
+---
+
+## 📅 Ciclo de Vida e Validade do Suporte dos Templates (EOL)
+
+A tabela abaixo resume as datas oficiais de validade (End-of-Life / fim do suporte de segurança) de cada sistema operacional contemplado pelos templates deste diretório:
+
+| Sistema Operacional (Script) | Status Atual | Fim do Suporte Padrão / Ativo | Fim do Suporte LTS / Segurança (Estendido) | Requisito Mínimo de CPU |
+| :--- | :--- | :--- | :--- | :--- |
+| **AlmaLinux 9** (`alma_linux_9_template.sh`) | 🟢 Ativo | 31/05/2027 | **31/05/2032** | `x86-64-v2` |
+| **AlmaLinux 10** (`alma_linux_10_template.sh`) | 🟢 Ativo | 31/05/2030 | **31/05/2035** | `x86-64-v2` *(variante v2)* ou `x86-64-v3` |
+| **Alpine Linux 3.21** (`alpine_linux_template.sh`) | 🔴 EOL (ramo 3.21) | — | **01/11/2026** *(ramo 3.21; atualizar para ramo 3.22+ quando desejado)* | `x86-64` |
+| **CentOS Stream 9** (`centos_stream_9_template.sh`) | 🟢 Ativo | — | **31/05/2027** *(upstream contínuo do RHEL 9)* | `x86-64-v2` |
+| **Debian 10 (Buster)** (`debian_10_template.sh`) | ⚫ EOL / Arquivado | 10/09/2022 | 30/06/2024 *(LTS encerrado; `archive.debian.org`; ELTS comercial até 30/06/2029)* | `x86-64` |
+| **Debian 11 (Bullseye)** (`debian_11_template.sh`) | ⚫ EOL / Arquivado | 14/08/2024 | 31/08/2026 *(LTS encerrado; `archive.debian.org`; ELTS comercial até 30/06/2031)* | `x86-64` |
+| **Debian 12 (Bookworm)** (`debian_12_template.sh`) | 🟡 Apenas LTS | 11/07/2026 | **30/06/2028** *(LTS; ELTS comercial até 30/06/2033)* | `x86-64` |
+| **Debian 13 (Trixie)** (`debian_13_template.sh`) | 🟢 Ativo (Estável) | 09/08/2028 | **30/06/2030** *(LTS; ELTS comercial até 30/06/2035)* | `x86-64` |
+| **Oracle Linux 8** (`oracle_linux_8_template.sh`) | 🟢 Ativo (Manutenção) | 31/07/2029 | 31/07/2032 *(Extended Support pago)* | `x86-64` |
+| **Oracle Linux 9** (`oracle_linux_9_template.sh`) | 🟢 Ativo | 30/06/2032 | 30/06/2035 *(Extended Support pago)* | `x86-64-v2` |
+| **Oracle Linux 10** (`oracle_linux_10_template.sh`) | 🟢 Ativo | 30/06/2035 | 30/06/2038 *(Extended Support pago)* | `x86-64-v3` |
+| **RHEL 8** (`rhel_8_template.sh`) | 🟡 Manutenção (Comercial) | 31/05/2029 | 31/05/2033 *(ELS pago)* | `x86-64` |
+| **RHEL 9** (`rhel_9_template.sh`) | 🟢 Ativo (Comercial) | 31/05/2032 | 31/05/2036 *(ELS pago)* | `x86-64-v2` |
+| **Rocky Linux 9** (`rocky_linux_9_template.sh`) | 🟢 Ativo | 31/05/2027 | **31/05/2032** | `x86-64-v2` |
+| **Rocky Linux 10** (`rocky_linux_10_template.sh`) | 🟢 Ativo | 31/05/2030 | **31/05/2035** | `x86-64-v3` |
+| **Ubuntu 20.04 LTS** (`ubuntu_20_04_template.sh`) | 🟡 Apenas ESM (Ubuntu Pro) | 31/05/2025 | **23/04/2030** *(requer Ubuntu Pro / gratuito até 5 máquinas pessoais)* | `x86-64` |
+| **Ubuntu 22.04 LTS** (`ubuntu_22_04_template.sh`) | 🟢 Ativo | 31/05/2027 | **09/04/2032** *(via Ubuntu Pro ESM)* | `x86-64` |
+| **Ubuntu 24.04 LTS** (`ubuntu_24_04_template.sh`) | 🟢 Ativo | 31/05/2029 | **31/05/2036** *(via Ubuntu Pro ESM)* | `x86-64` |
+| **Ubuntu 26.04 LTS** (`ubuntu_26_04_template.sh`) | 🟢 Ativo | 29/05/2031 | **23/04/2036** *(via Ubuntu Pro ESM)* | `x86-64` |
+
+> 📌 **Nota sobre compatibilidade da variante `AlmaLinux 10 (x86_64_v2)`:**
+> - **Entre servidores Proxmox:** Roda tanto em hardware antigo (ex: Intel Xeon E5620) quanto em servidores modernos, permitindo backup/restore livre entre nós heterogêneos.
+> - **Pacotes e softwares:** Possui repositórios oficiais completos do AlmaLinux 10 `x86_64_v2` e funciona normalmente para ferramentas padrão (Ansible, Docker, Nginx, PostgreSQL, Python, Zabbix). Apenas binários proprietários de terceiros compilados exclusivamente para RHEL 10 `x86-64-v3` (sem versão `v2`) podem não ser compatíveis em CPUs sem AVX2.
+
+---
 
 ## 📂 Estrutura de Diretórios
 
@@ -94,7 +131,7 @@ scripts-template-cloud-init/
 | Script | Descrição | Imagem Base |
 | :--- | :--- | :--- |
 | `alma_linux_9_template.sh` | Cria um template do AlmaLinux 9. | `AlmaLinux-9-GenericCloud-latest.x86_64.qcow2` |
-| `alma_linux_10_template.sh` | Cria um template do AlmaLinux 10. | `AlmaLinux-10-GenericCloud-latest.x86_64.qcow2` |
+| `alma_linux_10_template.sh` | Cria um template do AlmaLinux 10 (suporta `x86_64` v3 e `x86_64_v2`). | `AlmaLinux-10-GenericCloud-latest.x86_64*.qcow2` |
 | `alpine_linux_template.sh` | Cria um template do Alpine Linux (leve/rápido). | `nocloud_alpine-3.21.2-x86_64-bios-cloudinit-r0.qcow2` |
 | `centos_stream_9_template.sh` | Cria um template do CentOS Stream 9. | `CentOS-Stream-GenericCloud-9-latest.x86_64.qcow2` |
 | `debian_10_template.sh` | Cria um template do Debian 10 (Buster). | `debian-10-generic-amd64.qcow2` |
@@ -519,12 +556,13 @@ scripts-template-cloud-init/
   Automatiza a criação de um template de máquina virtual (VM) AlmaLinux 10 utilizando Cloud-Init no Proxmox VE. 
 
 - **Quando Utilizar**:
-  Sempre que precisar de um sistema operacional Enterprise Linux de última geração (série 10, compatível com RHEL 10 e CPU `x86-64-v3`) para novos projetos ou homelab.
+  Sempre que precisar de um sistema operacional Enterprise Linux de última geração (série 10, compatível com RHEL 10) para novos projetos ou homelab, inclusive em servidores com CPUs mais antigas usando a variante oficial `x86_64_v2`.
 
 - **Recursos Principais**:
-  - Download automático da imagem oficial genérica `AlmaLinux-10-GenericCloud-latest.x86_64.qcow2`.
+  - Detecção automática da CPU do servidor Proxmox: em CPUs modernas (`x86-64-v3`), segue direto para baixar a imagem padrão `x86_64`; em CPUs antigas (`x86-64-v2`, como Xeon E5620), oferece a seleção da imagem compatível (`AlmaLinux 10 x86_64_v2` ou `AlmaLinux 9`).
+  - Download automático da imagem oficial `AlmaLinux-10-GenericCloud-latest.x86_64*.qcow2` (ou versão 9 compatível).
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
-  - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
+  - CPU configurada nativamente como `host` (`--cpu host`).
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `rhel_versions_clean.sh`.
 
 - **Como Utilizar**:
@@ -547,7 +585,8 @@ scripts-template-cloud-init/
   Sempre que precisar da geração mais atual do Oracle Linux (série 10, exigindo CPU `x86-64-v3`), com kernel UEK/RHCK e agente convidado pré-instalado.
 
 - **Recursos Principais**:
-  - Download automático da imagem oficial `OL10U1_x86_64-kvm-b291.qcow2` (disco base de 37 GB; sugerido 40 GB).
+  - Detecção automática da CPU do servidor: em CPUs modernas (`x86-64-v3`), segue direto com o Oracle Linux 10; em CPUs antigas (`x86-64-v2`, como Xeon E5620), oferece automaticamente as versões compatíveis (`Oracle Linux 9` ou `Oracle Linux 8`).
+  - Download automático da imagem oficial `OL10U1_x86_64-kvm-b291.qcow2` (ou versão compatível escolhida; disco base de 37 GB, sugerido 40 GB).
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `oracle_versions_clean.sh`.
@@ -572,7 +611,8 @@ scripts-template-cloud-init/
   Sempre que precisar da geração mais recente do Rocky Linux (série 10, compatível com RHEL 10 e CPU `x86-64-v3`) para laboratórios, testes ou implantações modernas.
 
 - **Recursos Principais**:
-  - Download automático da imagem oficial genérica `Rocky-10-GenericCloud-Base.latest.x86_64.qcow2`.
+  - Detecção automática da CPU do servidor: em CPUs modernas (`x86-64-v3`), segue direto com o Rocky Linux 10; em CPUs antigas (`x86-64-v2`, como Xeon E5620), oferece automaticamente a versão compatível (`Rocky Linux 9`).
+  - Download automático da imagem oficial genérica `Rocky-10-GenericCloud-Base.latest.x86_64.qcow2` (ou `Rocky-9-GenericCloud.latest.x86_64.qcow2` quando selecionada).
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `rhel_versions_clean.sh`.

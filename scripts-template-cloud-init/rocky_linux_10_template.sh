@@ -82,6 +82,64 @@ done
 
 echo -e "${GREEN}=== Proxmox Cloud-Init Template Creator (Rocky Linux 10) ===${NC}"
 
+# Verificação obrigatória de suporte x86-64-v3 na CPU do host Proxmox
+CPU_MODEL=$(awk -F: '/^model name/ {gsub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo 2>/dev/null || echo "Desconhecido")
+CPU_FLAGS=$(awk -F: '/^flags/ {print " " $2 " "; exit}' /proc/cpuinfo 2>/dev/null || true)
+CPU_SUPPORTS_V3=1
+for req_flag in avx avx2 bmi1 bmi2 fma f16c movbe xsave; do
+    if [[ "$CPU_FLAGS" != *" $req_flag "* ]]; then
+        CPU_SUPPORTS_V3=0
+        break
+    fi
+done
+if [[ "$CPU_FLAGS" != *" abm "* && "$CPU_FLAGS" != *" lzcnt "* ]]; then
+    CPU_SUPPORTS_V3=0
+fi
+
+echo -e "CPU do nó Proxmox detectada: ${GREEN}${CPU_MODEL}${NC}"
+if (( CPU_SUPPORTS_V3 == 1 )); then
+    echo -e "CPU moderna compatível com ${GREEN}x86-64-v3${NC}. Prosseguindo automaticamente com a imagem padrão..."
+    DISTRO_LABEL="Rocky Linux 10 (x86_64 v3)"
+    DEFAULT_VM_NAME="rocky-linux-10-template"
+    IMAGE_NAME="Rocky-10-GenericCloud-Base.latest.x86_64.qcow2"
+    IMAGE_URL="https://download.rockylinux.org/pub/rocky/10/images/x86_64/$IMAGE_NAME"
+else
+    echo -e "${YELLOW}Aviso: Esta CPU (${CPU_MODEL}) é de geração anterior e NÃO suporta x86-64-v3 (AVX2/BMI/FMA).${NC}"
+    echo -e "${YELLOW}O Rocky Linux 10 não possui build x86_64_v2 e entrará em loop de boot neste servidor.${NC}"
+    echo -e "\nOpções disponíveis:"
+    echo -e "  1) ${GREEN}Rocky Linux 9 (x86_64)${NC}     - Versão compatível com esta CPU x86-64-v2 (suporte até 2032) (Recomendado)"
+    echo -e "  2) ${YELLOW}Rocky Linux 10 (x86_64 v3)${NC} - Apenas se for exportar/migrar para outro nó com CPU moderna"
+    echo -e "  3) ${RED}Cancelar e sair${NC} (Dica: use ./alma_linux_10_template.sh caso precise da série 10 nesta CPU)"
+
+    while true; do
+        read -r -p "Escolha uma opção [1, 2 ou 3] (Tecle 'Enter' para \"1\"): " ARCH_CHOICE
+        ARCH_CHOICE="${ARCH_CHOICE:-1}"
+        case "$ARCH_CHOICE" in
+            1)
+                DISTRO_LABEL="Rocky Linux 9 (x86_64)"
+                DEFAULT_VM_NAME="rocky-linux-9-template"
+                IMAGE_NAME="Rocky-9-GenericCloud.latest.x86_64.qcow2"
+                IMAGE_URL="https://download.rockylinux.org/pub/rocky/9/images/x86_64/$IMAGE_NAME"
+                break
+                ;;
+            2)
+                DISTRO_LABEL="Rocky Linux 10 (x86_64 v3)"
+                DEFAULT_VM_NAME="rocky-linux-10-template"
+                IMAGE_NAME="Rocky-10-GenericCloud-Base.latest.x86_64.qcow2"
+                IMAGE_URL="https://download.rockylinux.org/pub/rocky/10/images/x86_64/$IMAGE_NAME"
+                break
+                ;;
+            3)
+                echo -e "${RED}Operação cancelada pelo usuário.${NC}"
+                exit 0
+                ;;
+            *)
+                echo -e "${RED}Erro: escolha somente 1, 2 ou 3.${NC}"
+                ;;
+        esac
+    done
+fi
+
 # 1. Pergunta o ID da VM
 while true; do
     read -r -p "Digite o ID para a nova VM Template (ex: 9005): " VM_ID
@@ -106,8 +164,8 @@ done
 
 # 2. Pergunta o Nome da VM
 while true; do
-    read -r -p "Digite o Nome para o Template (Tecle 'Enter' para \"rocky-linux-10-template\"): " VM_NAME
-    VM_NAME="${VM_NAME:-rocky-linux-10-template}"
+    read -r -p "Digite o Nome para o Template (Tecle 'Enter' para \"${DEFAULT_VM_NAME}\"): " VM_NAME
+    VM_NAME="${VM_NAME:-$DEFAULT_VM_NAME}"
     if [[ ! "$VM_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ ]]; then
         echo -e "${RED}Erro: informe um nome de 1 a 63 caracteres, começando por letra ou número e usando apenas letras, números, ponto, hífen ou sublinhado.${NC}"
         continue
@@ -147,10 +205,11 @@ done
 
 # 5. Resumo e Confirmação de Início
 echo -e "\n${GREEN}=== Resumo das Configurações do Template ===${NC}"
-echo -e "ID da VM:         ${GREEN}$VM_ID${NC}"
-echo -e "Nome do Template: ${GREEN}$VM_NAME${NC}"
-echo -e "Storage Alvo:     ${GREEN}$STORAGE${NC}"
-echo -e "Tamanho do Disco: ${GREEN}${DISK_SIZE} GB${NC}"
+echo -e "ID da VM:           ${GREEN}$VM_ID${NC}"
+echo -e "Nome do Template:   ${GREEN}$VM_NAME${NC}"
+echo -e "Imagem Selecionada: ${GREEN}$DISTRO_LABEL ($IMAGE_NAME)${NC}"
+echo -e "Storage Alvo:       ${GREEN}$STORAGE${NC}"
+echo -e "Tamanho do Disco:   ${GREEN}${DISK_SIZE} GB${NC}"
 echo -e "============================================"
 while true; do
     read -r -p "As configurações acima estão corretas? Deseja iniciar a criação? (s/n): " START_CONFIRM
@@ -169,12 +228,8 @@ fi
 
 
 IMAGE_DIR="/var/lib/vz/template/iso"
-IMAGE_NAME="Rocky-10-GenericCloud-Base.latest.x86_64.qcow2"
 
-# URL da imagem Cloud-Init do Rocky Linux 10
-IMAGE_URL="https://download.rockylinux.org/pub/rocky/10/images/x86_64/$IMAGE_NAME"
-
-echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem Rocky Linux 10...${NC}"
+echo -e "\n${GREEN}[1/6] Baixando/Verificando imagem ${DISTRO_LABEL}...${NC}"
 mkdir -p "$IMAGE_DIR"
 if [ ! -s "$IMAGE_DIR/$IMAGE_NAME" ]; then
     rm -f "$IMAGE_DIR/$IMAGE_NAME"
