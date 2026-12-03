@@ -66,8 +66,10 @@ sudo find /var/log -type f -exec truncate -s 0 {} \;
 
 # Reset do machine-id para evitar conflitos de IP em clones
 sudo truncate -s 0 /etc/machine-id
-sudo rm -f /var/lib/dbus/machine-id
-sudo ln -s /etc/machine-id /var/lib/dbus/machine-id
+if [ -d /var/lib/dbus ]; then
+    sudo rm -f /var/lib/dbus/machine-id
+    sudo ln -sf /etc/machine-id /var/lib/dbus/machine-id
+fi
 
 # Limpeza de históricos e arquivos temporários de todos os usuários (/home/*) e do root (/root)
 sudo find /root /home -maxdepth 2 -type f \( -name ".*history*" -o -name ".lesshst" \) -exec truncate -s 0 {} + 2>/dev/null || true
