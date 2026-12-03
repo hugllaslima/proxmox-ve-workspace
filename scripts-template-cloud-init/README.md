@@ -26,6 +26,7 @@ Os scripts provisionam automaticamente os recursos de hardware das máquinas vir
 | Sistema Operacional (Família de Scripts) | Nome Padrão do Template (Tecla 'Enter') | Núcleos de vCPU (vCores) Alocados | Memória RAM Padrão | Espaço de Armazenamento Sugerido (Interativo) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Alma Linux 9** (`alma_linux_9_template.sh`) | `alma-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
+| **Alma Linux 10** (`alma_linux_10_template.sh`) | `alma-linux-10-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Alpine Linux** (`alpine_linux_template.sh`) | `alpine-linux-template` | 1 vCPU | 1 GB (1024 MB) | 5 GB |
 | **CentOS Stream 9** (`centos_stream_9_template.sh`) | `centos-stream-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Debian 10** (`debian_10_template.sh`) | `debian-10-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
@@ -34,9 +35,11 @@ Os scripts provisionam automaticamente os recursos de hardware das máquinas vir
 | **Debian 13** (`debian_13_template.sh`) | `debian-13-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Oracle Linux 8** (`oracle_linux_8_template.sh`) | `oracle-linux-8-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
 | **Oracle Linux 9** (`oracle_linux_9_template.sh`) | `oracle-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
+| **Oracle Linux 10** (`oracle_linux_10_template.sh`) | `oracle-linux-10-template` | 2 vCPU | 2 GB (2048 MB) | 40 GB (Base: 37 GB) |
 | **Red Hat Enterprise Linux 8** (`rhel_8_template.sh`) | `rhel-8-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Red Hat Enterprise Linux 9** (`rhel_9_template.sh`) | `rhel-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Rocky Linux 9** (`rocky_linux_9_template.sh`) | `rocky-linux-9-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
+| **Rocky Linux 10** (`rocky_linux_10_template.sh`) | `rocky-linux-10-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Ubuntu 20.04** (`ubuntu_20_04_template.sh`) | `ubuntu-20-04-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Ubuntu 22.04** (`ubuntu_22_04_template.sh`) | `ubuntu-22-04-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
 | **Ubuntu 24.04** (`ubuntu_24_04_template.sh`) | `ubuntu-24-04-template` | 2 vCPU | 2 GB (2048 MB) | 20 GB |
@@ -51,13 +54,14 @@ Se você desejar que o template seja criado com valores diferentes de CPU e Mem�
 ```
 
 > 💡 **Tipo de Processador (CPU Type: `host`):**
-> As distribuições da geração 9 (**Oracle Linux 9**, **RHEL 9**, **AlmaLinux 9**, **Rocky Linux 9** e **CentOS Stream 9**) exigem obrigatoriamente suporte à microarquitetura **x86-64-v2** (instruções SSE4.2, POPCNT, etc.). Por essa razão, os scripts dessas distribuições configuram nativamente a flag `--cpu host`, garantindo máxima performance e impedindo que ocorra o erro de `Kernel Panic (Attempted to kill init)` causado pelo processador virtual legado padrão (`kvm64`).
+> As distribuições da geração 9 (**Oracle Linux 9**, **RHEL 9**, **AlmaLinux 9**, **Rocky Linux 9** e **CentOS Stream 9**) exigem obrigatoriamente suporte à microarquitetura **x86-64-v2** (instruções SSE4.2, POPCNT, etc.), e as da geração 10 (**Oracle Linux 10**, **AlmaLinux 10** e **Rocky Linux 10**) exigem **x86-64-v3** (instruções AVX2). Por essa razão, os scripts dessas distribuições configuram nativamente a flag `--cpu host`, garantindo máxima performance e impedindo que ocorra o erro de `Kernel Panic (Attempted to kill init)` causado pelo processador virtual legado padrão (`kvm64`).
 
 ## 📂 Estrutura de Diretórios
 
 ```text
 scripts-template-cloud-init/
 ├── alma_linux_9_template.sh
+├── alma_linux_10_template.sh
 ├── alpine_linux_template.sh
 ├── centos_stream_9_template.sh
 ├── debian_10_template.sh
@@ -66,9 +70,11 @@ scripts-template-cloud-init/
 ├── debian_13_template.sh
 ├── oracle_linux_8_template.sh
 ├── oracle_linux_9_template.sh
+├── oracle_linux_10_template.sh
 ├── rhel_8_template.sh
 ├── rhel_9_template.sh
 ├── rocky_linux_9_template.sh
+├── rocky_linux_10_template.sh
 ├── ubuntu_20_04_template.sh
 ├── ubuntu_22_04_template.sh
 ├── ubuntu_24_04_template.sh
@@ -88,6 +94,7 @@ scripts-template-cloud-init/
 | Script | Descrição | Imagem Base |
 | :--- | :--- | :--- |
 | `alma_linux_9_template.sh` | Cria um template do AlmaLinux 9. | `AlmaLinux-9-GenericCloud-latest.x86_64.qcow2` |
+| `alma_linux_10_template.sh` | Cria um template do AlmaLinux 10. | `AlmaLinux-10-GenericCloud-latest.x86_64.qcow2` |
 | `alpine_linux_template.sh` | Cria um template do Alpine Linux (leve/rápido). | `nocloud_alpine-3.21.2-x86_64-bios-cloudinit-r0.qcow2` |
 | `centos_stream_9_template.sh` | Cria um template do CentOS Stream 9. | `CentOS-Stream-GenericCloud-9-latest.x86_64.qcow2` |
 | `debian_10_template.sh` | Cria um template do Debian 10 (Buster). | `debian-10-generic-amd64.qcow2` |
@@ -96,9 +103,11 @@ scripts-template-cloud-init/
 | `debian_13_template.sh` | Cria um template do Debian 13 (Trixie). | `debian-13-generic-amd64.qcow2` |
 | `oracle_linux_8_template.sh` | Cria um template do Oracle Linux 8. | `OL8U10_x86_64-kvm-b287.qcow2` |
 | `oracle_linux_9_template.sh` | Cria um template do Oracle Linux 9. | `OL9U8_x86_64-kvm-b293.qcow2` |
+| `oracle_linux_10_template.sh` | Cria um template do Oracle Linux 10. | `OL10U1_x86_64-kvm-b291.qcow2` |
 | `rhel_8_template.sh` | Cria um template do Red Hat Enterprise Linux 8. | `rhel-8.9-x86_64-kvm.qcow2` |
 | `rhel_9_template.sh` | Cria um template do Red Hat Enterprise Linux 9. | `rhel-9.4-x86_64-kvm.qcow2` |
 | `rocky_linux_9_template.sh` | Cria um template do Rocky Linux 9. | `Rocky-9-GenericCloud.latest.x86_64.qcow2` |
+| `rocky_linux_10_template.sh` | Cria um template do Rocky Linux 10. | `Rocky-10-GenericCloud-Base.latest.x86_64.qcow2` |
 | `ubuntu_20_04_template.sh` | Cria um template do Ubuntu Server 20.04 (Focal Fossa). | `focal-server-cloudimg-amd64.img` |
 | `ubuntu_22_04_template.sh` | Cria um template do Ubuntu Server 22.04 (Jammy Jellyfish). | `jammy-server-cloudimg-amd64.img` |
 | `ubuntu_24_04_template.sh` | Cria um template do Ubuntu Server 24.04 (Noble Numbat). | `noble-server-cloudimg-amd64.img` |
@@ -501,6 +510,81 @@ scripts-template-cloud-init/
   2. **Executar no nó Proxmox**:
      ```bash
      ./ubuntu_26_04_template.sh
+     ```
+  3. Siga as instruções interativas na tela.
+
+### 17. `alma_linux_10_template.sh`
+
+- **Função**:
+  Automatiza a criação de um template de máquina virtual (VM) AlmaLinux 10 utilizando Cloud-Init no Proxmox VE. 
+
+- **Quando Utilizar**:
+  Sempre que precisar de um sistema operacional Enterprise Linux de última geração (série 10, compatível com RHEL 10 e CPU `x86-64-v3`) para novos projetos ou homelab.
+
+- **Recursos Principais**:
+  - Download automático da imagem oficial genérica `AlmaLinux-10-GenericCloud-latest.x86_64.qcow2`.
+  - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
+  - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
+  - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `rhel_versions_clean.sh`.
+
+- **Como Utilizar**:
+  1. **Tornar o script executável**:
+     ```bash
+     chmod +x alma_linux_10_template.sh
+     ```
+  2. **Executar no nó Proxmox**:
+     ```bash
+     ./alma_linux_10_template.sh
+     ```
+  3. Siga as instruções interativas na tela.
+
+### 18. `oracle_linux_10_template.sh`
+
+- **Função**:
+  Automatiza a criação de um template de máquina virtual (VM) Oracle Linux 10 utilizando Cloud-Init no Proxmox VE. 
+
+- **Quando Utilizar**:
+  Sempre que precisar da geração mais atual do Oracle Linux (série 10, exigindo CPU `x86-64-v3`), com kernel UEK/RHCK e agente convidado pré-instalado.
+
+- **Recursos Principais**:
+  - Download automático da imagem oficial `OL10U1_x86_64-kvm-b291.qcow2` (disco base de 37 GB; sugerido 40 GB).
+  - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
+  - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
+  - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `oracle_versions_clean.sh`.
+
+- **Como Utilizar**:
+  1. **Tornar o script executável**:
+     ```bash
+     chmod +x oracle_linux_10_template.sh
+     ```
+  2. **Executar no nó Proxmox**:
+     ```bash
+     ./oracle_linux_10_template.sh
+     ```
+  3. Siga as instruções interativas na tela.
+
+### 19. `rocky_linux_10_template.sh`
+
+- **Função**:
+  Automatiza a criação de um template de máquina virtual (VM) Rocky Linux 10 utilizando Cloud-Init no Proxmox VE. 
+
+- **Quando Utilizar**:
+  Sempre que precisar da geração mais recente do Rocky Linux (série 10, compatível com RHEL 10 e CPU `x86-64-v3`) para laboratórios, testes ou implantações modernas.
+
+- **Recursos Principais**:
+  - Download automático da imagem oficial genérica `Rocky-10-GenericCloud-Base.latest.x86_64.qcow2`.
+  - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
+  - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
+  - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `rhel_versions_clean.sh`.
+
+- **Como Utilizar**:
+  1. **Tornar o script executável**:
+     ```bash
+     chmod +x rocky_linux_10_template.sh
+     ```
+  2. **Executar no nó Proxmox**:
+     ```bash
+     ./rocky_linux_10_template.sh
      ```
   3. Siga as instruções interativas na tela.
 
