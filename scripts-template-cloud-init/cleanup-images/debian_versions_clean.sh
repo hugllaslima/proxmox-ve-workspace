@@ -5,10 +5,20 @@
 #            Instala qemu-guest-agent, limpa logs, cache e histórico.
 # ==============================================================================
 
-# Aguarda o Cloud-Init finalizar a configuração inicial de rede e DNS no 1º boot
+# Aguarda o Cloud-Init finalizar a configuração inicial de rede/DNS (limite de 20s para não travar em upgrades/metadata)
 if command -v cloud-init >/dev/null 2>&1; then
-    echo "Aguardando finalização do Cloud-Init (rede/DNS)..."
-    sudo cloud-init status --wait >/dev/null 2>&1 || true
+    echo "Aguardando Cloud-Init (rede/DNS, até 20s)..."
+    ci_done=0
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        ci_status=$(sudo cloud-init status 2>/dev/null || true)
+        case "$ci_status" in
+            *done*|*disabled*|*error*) ci_done=1; break ;;
+        esac
+        sleep 2
+    done
+    if [ "$ci_done" -eq 0 ]; then
+        echo "Aviso: Cloud-Init ainda em execução em segundo plano (ex.: atualização de pacotes); prosseguindo..."
+    fi
 fi
 
 DNS_CHECK_HOST="deb.debian.org"

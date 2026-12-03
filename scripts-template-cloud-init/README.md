@@ -594,7 +594,7 @@ Recomendamos seguir os passos abaixo diretamente na interface web (GUI) do Proxm
    ```
    *(ou dê permissão com `chmod +x nome_do_script.sh` e rode `unset HISTFILE && history -c && sudo ./nome_do_script.sh`)*
 
-   Ele irá aguardar o Cloud-Init finalizar a rede/DNS (`cloud-init status --wait`), validar o DNS e instalar o `qemu-guest-agent` (abortando antes de se apagar ou desligar a VM caso o DNS ou a instalação do agente falhe), limpar os logs, resetar o `machine-id`, auto-remover o próprio script, apagar todos os históricos de comandos e **desligar a VM automaticamente** ao final.
+   Ele irá aguardar o Cloud-Init finalizar a rede/DNS (até 20s via `cloud-init status`), validar o DNS e instalar o `qemu-guest-agent` (abortando antes de se apagar ou desligar a VM caso o DNS ou a instalação do agente falhe), limpar os logs, resetar o `machine-id`, auto-remover o próprio script, apagar todos os históricos de comandos e **desligar a VM automaticamente** ao final.
 
    > ⚠️ **IMPORTANTE**: Não pule esta etapa! Executar o script de limpeza é fundamental para que os clones do template sejam gerados corretamente, sem conflitos de identidade de rede (`machine-id`) ou resíduos de histórico e arquivos temporários.
 6. **Conversão**: Com a VM desligada (o script de limpeza fará isso automaticamente), clique com o botão direito na VM no Proxmox e selecione **Convert to Template**.
