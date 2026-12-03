@@ -5,14 +5,60 @@
 #            Instala qemu-guest-agent, limpa logs, cache e histórico.
 # ==============================================================================
 
+# Aguarda o Cloud-Init finalizar a configuração inicial de rede e DNS no 1º boot
+if command -v cloud-init >/dev/null 2>&1; then
+    echo "Aguardando finalização do Cloud-Init (rede/DNS)..."
+    sudo cloud-init status --wait >/dev/null 2>&1 || true
+fi
+
+check_dns() {
+    host="$1"
+    for attempt in 1 2 3; do
+        if command -v getent >/dev/null 2>&1 && getent hosts "$host" >/dev/null 2>&1; then
+            return 0
+        elif command -v nslookup >/dev/null 2>&1 && nslookup "$host" >/dev/null 2>&1; then
+            return 0
+        elif ping -c 1 -W 3 "$host" >/dev/null 2>&1; then
+            return 0
+        fi
+        echo "Aviso: DNS ainda não resolveu '$host' (tentativa ${attempt}/3). Aguardando 3s..."
+        sleep 3
+    done
+    return 1
+}
+
+is_qga_installed() {
+    apk info -e qemu-guest-agent >/dev/null 2>&1 \
+        && { [ -x /usr/sbin/qemu-ga ] || [ -x /sbin/qemu-ga ] || [ -x /usr/bin/qemu-ga ] || command -v qemu-ga >/dev/null 2>&1; }
+}
+
 # No Alpine, o processo de instalação de pacotes é via apk e serviços via OpenRC
-sudo apk add qemu-guest-agent
+if ! is_qga_installed; then
+    if ! check_dns "dl-cdn.alpinelinux.org"; then
+        echo "ERRO: falha na resolução de DNS para 'dl-cdn.alpinelinux.org'." >&2
+        echo "A limpeza foi interrompida antes de apagar este script e desligar a VM." >&2
+        echo "Verifique as configurações de DNS/rede e execute o script novamente." >&2
+        exit 1
+    fi
+    sudo apk update && sudo apk add qemu-guest-agent || true
+fi
+
+if ! is_qga_installed; then
+    echo "ERRO: o pacote 'qemu-guest-agent' não foi instalado com sucesso." >&2
+    echo "A limpeza foi interrompida antes de apagar este script e desligar a VM." >&2
+    echo "Verifique o DNS/repositórios e execute o script novamente." >&2
+    exit 1
+fi
+
 sudo rc-update add qemu-guest-agent default
-sudo /etc/init.d/qemu-guest-agent start
+sudo /etc/init.d/qemu-guest-agent start || true
 
 # Limpeza de cache de pacotes (Alpine é mínimo, tem menos logs)
 sudo apk cache clean
 sudo rm -rf /var/cache/apk/*
+if command -v cloud-init >/dev/null 2>&1; then
+    sudo cloud-init clean --logs || true
+fi
 
 # Truncar o machine-id (se existir) para gerar um novo no próximo boot
 [ -f /etc/machine-id ] && sudo truncate -s 0 /etc/machine-id
@@ -25,4 +71,5 @@ sudo find /root /home -maxdepth 2 -type f \( -name ".*history*" -o -name ".lessh
 [ -f "$0" ] && rm -f "$0"
 unset HISTFILE
 history -c 2>/dev/null || true
+sync
 sudo poweroff
