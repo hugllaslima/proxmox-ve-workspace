@@ -104,40 +104,21 @@ if (( CPU_SUPPORTS_V3 == 1 )); then
     IMAGE_NAME="Rocky-10-GenericCloud-Base.latest.x86_64.qcow2"
     IMAGE_URL="https://download.rockylinux.org/pub/rocky/10/images/x86_64/$IMAGE_NAME"
 else
-    echo -e "${YELLOW}Aviso: Esta CPU (${CPU_MODEL}) é de geração anterior e NÃO suporta x86-64-v3 (AVX2/BMI/FMA).${NC}"
-    echo -e "${YELLOW}O Rocky Linux 10 não possui build x86_64_v2 e entrará em loop de boot neste servidor.${NC}"
-    echo -e "\nOpções disponíveis:"
-    echo -e "  1) ${GREEN}Rocky Linux 9 (x86_64)${NC}     - Versão compatível com esta CPU x86-64-v2 (suporte até 2032) (Recomendado)"
-    echo -e "  2) ${YELLOW}Rocky Linux 10 (x86_64 v3)${NC} - Apenas se for exportar/migrar para outro nó com CPU moderna"
-    echo -e "  3) ${RED}Cancelar e sair${NC} (Dica: use ./alma_linux_10_template.sh caso precise da série 10 nesta CPU)"
-
-    while true; do
-        read -r -p "Escolha uma opção [1, 2 ou 3] (Tecle 'Enter' para \"1\"): " ARCH_CHOICE
-        ARCH_CHOICE="${ARCH_CHOICE:-1}"
-        case "$ARCH_CHOICE" in
-            1)
-                DISTRO_LABEL="Rocky Linux 9 (x86_64)"
-                DEFAULT_VM_NAME="rocky-linux-9-template"
-                IMAGE_NAME="Rocky-9-GenericCloud.latest.x86_64.qcow2"
-                IMAGE_URL="https://download.rockylinux.org/pub/rocky/9/images/x86_64/$IMAGE_NAME"
-                break
-                ;;
-            2)
-                DISTRO_LABEL="Rocky Linux 10 (x86_64 v3)"
-                DEFAULT_VM_NAME="rocky-linux-10-template"
-                IMAGE_NAME="Rocky-10-GenericCloud-Base.latest.x86_64.qcow2"
-                IMAGE_URL="https://download.rockylinux.org/pub/rocky/10/images/x86_64/$IMAGE_NAME"
-                break
-                ;;
-            3)
-                echo -e "${RED}Operação cancelada pelo usuário.${NC}"
-                exit 0
-                ;;
-            *)
-                echo -e "${RED}Erro: escolha somente 1, 2 ou 3.${NC}"
-                ;;
-        esac
-    done
+    echo -e "${RED}ATENÇÃO: Esta CPU (${CPU_MODEL}) NÃO suporta x86-64-v3 (AVX2/BMI/FMA).${NC}" >&2
+    echo -e "${YELLOW}O projeto Rocky Linux NÃO publica build x86_64_v2 da versão 10 — apenas x86-64-v3.${NC}" >&2
+    echo -e "${YELLOW}Se você criar esta VM neste servidor, ela entrará em loop de boot logo após o GRUB.${NC}" >&2
+    echo -e "\nPara esta CPU, utilize os scripts específicos já disponíveis no diretório:" >&2
+    echo -e "  - ${GREEN}./rocky_linux_9_template.sh${NC}  (Rocky Linux 9 compatível com x86-64-v2, suporte até 2032)" >&2
+    echo -e "  - ${GREEN}./alma_linux_10_template.sh${NC}  (única distro série 10 com imagem oficial x86_64_v2)" >&2
+    read -r -p "Deseja continuar mesmo assim (apenas se for exportar para outro servidor x86-64-v3)? (s/N): " FORCE_V3
+    if [[ ! "${FORCE_V3:-n}" =~ ^[sS]$ ]]; then
+        echo -e "${RED}Operação cancelada para evitar criação de VM incompatível com esta CPU.${NC}"
+        exit 0
+    fi
+    DISTRO_LABEL="Rocky Linux 10 (x86_64 v3)"
+    DEFAULT_VM_NAME="rocky-linux-10-template"
+    IMAGE_NAME="Rocky-10-GenericCloud-Base.latest.x86_64.qcow2"
+    IMAGE_URL="https://download.rockylinux.org/pub/rocky/10/images/x86_64/$IMAGE_NAME"
 fi
 
 # 1. Pergunta o ID da VM

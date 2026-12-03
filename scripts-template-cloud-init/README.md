@@ -55,8 +55,9 @@ Se você desejar que o template seja criado com valores diferentes de CPU e Mem�
 
 > 💡 **Tipo de Processador (CPU Type: `host`) e Compatibilidade `x86-64-v2` vs `x86-64-v3`:**
 > - **Geração 9** (**Oracle Linux 9**, **RHEL 9**, **AlmaLinux 9**, **Rocky Linux 9** e **CentOS Stream 9**): exigem suporte à microarquitetura **x86-64-v2** (SSE4.2, POPCNT — compatível com servidores Intel Xeon a partir da série 5500/5600 Westmere e mais novos).
-> - **Geração 10** (**Oracle Linux 10**, **Rocky Linux 10** e **AlmaLinux 10** padrão): exigem **x86-64-v3** (AVX2, BMI1/2, FMA — Intel Haswell / Xeon E5 v3+ ou AMD Ryzen/EPYC). Nos scripts `alma_linux_10_template.sh`, `oracle_linux_10_template.sh` e `rocky_linux_10_template.sh`, se a CPU física suportar `x86-64-v3`, o script segue direto com a imagem padrão moderna; caso detecte uma CPU mais antiga (como Intel Xeon E5620 / `x86-64-v2`), oferece automaticamente a escolha da imagem compatível (`AlmaLinux 10 x86_64_v2` ou versões 8/9 equivalentes).
-> - **Exceção para CPUs antigas na Geração 10 (`AlmaLinux 10 x86_64_v2`):** Entre as distribuições da geração 10, apenas o AlmaLinux publica oficialmente a variante **`x86_64_v2`**, que funciona tanto em CPUs antigas (ex: Xeon E5620) quanto em servidores modernos!
+> - **Geração 10** (**Oracle Linux 10**, **Rocky Linux 10** e **AlmaLinux 10** padrão): exigem **x86-64-v3** (AVX2, BMI1/2, FMA — Intel Haswell / Xeon E5 v3+ ou AMD Ryzen/EPYC). Em servidores com CPU moderna (`x86-64-v3`), os scripts `alma_linux_10_template.sh`, `oracle_linux_10_template.sh` e `rocky_linux_10_template.sh` seguem direto para a imagem padrão. Em CPUs mais antigas (`x86-64-v2`, como Intel Xeon E5620):
+>   - `alma_linux_10_template.sh` oferece automaticamente a imagem oficial **`AlmaLinux 10 x86_64_v2`** (que roda perfeitamente em CPUs antigas e modernas).
+>   - `rocky_linux_10_template.sh` e `oracle_linux_10_template.sh` alertam que **Rocky 10 e Oracle 10 não possuem build `x86_64_v2`** e recomendam os scripts da versão 9 (`rocky_linux_9_template.sh` / `oracle_linux_9_template.sh`) ou `alma_linux_10_template.sh`.
 > - Todos os scripts das gerações 9 e 10 configuram nativamente `--cpu host`, garantindo máxima performance e evitando erros de `Kernel Panic` causados pelo processador virtual padrão (`kvm64`).
 
 ---
@@ -559,8 +560,8 @@ scripts-template-cloud-init/
   Sempre que precisar de um sistema operacional Enterprise Linux de última geração (série 10, compatível com RHEL 10) para novos projetos ou homelab, inclusive em servidores com CPUs mais antigas usando a variante oficial `x86_64_v2`.
 
 - **Recursos Principais**:
-  - Detecção automática da CPU do servidor Proxmox: em CPUs modernas (`x86-64-v3`), segue direto para baixar a imagem padrão `x86_64`; em CPUs antigas (`x86-64-v2`, como Xeon E5620), oferece a seleção da imagem compatível (`AlmaLinux 10 x86_64_v2` ou `AlmaLinux 9`).
-  - Download automático da imagem oficial `AlmaLinux-10-GenericCloud-latest.x86_64*.qcow2` (ou versão 9 compatível).
+  - Detecção automática da CPU do servidor Proxmox: em CPUs modernas (`x86-64-v3`), segue direto para baixar a imagem padrão `x86_64`; em CPUs antigas (`x86-64-v2`, como Xeon E5620), oferece automaticamente a imagem oficial **`AlmaLinux 10 (x86_64_v2)`**.
+  - Download automático da imagem oficial `AlmaLinux-10-GenericCloud-latest.x86_64*.qcow2`.
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - CPU configurada nativamente como `host` (`--cpu host`).
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `rhel_versions_clean.sh`.
@@ -585,8 +586,8 @@ scripts-template-cloud-init/
   Sempre que precisar da geração mais atual do Oracle Linux (série 10, exigindo CPU `x86-64-v3`), com kernel UEK/RHCK e agente convidado pré-instalado.
 
 - **Recursos Principais**:
-  - Detecção automática da CPU do servidor: em CPUs modernas (`x86-64-v3`), segue direto com o Oracle Linux 10; em CPUs antigas (`x86-64-v2`, como Xeon E5620), oferece automaticamente as versões compatíveis (`Oracle Linux 9` ou `Oracle Linux 8`).
-  - Download automático da imagem oficial `OL10U1_x86_64-kvm-b291.qcow2` (ou versão compatível escolhida; disco base de 37 GB, sugerido 40 GB).
+  - Detecção automática da CPU do servidor: em CPUs modernas (`x86-64-v3`), segue direto com o Oracle Linux 10; em CPUs antigas (`x86-64-v2`, como Xeon E5620), alerta que não existe build `x86_64_v2` oficial e indica `./oracle_linux_9_template.sh` ou `./alma_linux_10_template.sh`.
+  - Download automático da imagem oficial `OL10U1_x86_64-kvm-b291.qcow2` (disco base de 37 GB; sugerido 40 GB).
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `oracle_versions_clean.sh`.
@@ -611,8 +612,8 @@ scripts-template-cloud-init/
   Sempre que precisar da geração mais recente do Rocky Linux (série 10, compatível com RHEL 10 e CPU `x86-64-v3`) para laboratórios, testes ou implantações modernas.
 
 - **Recursos Principais**:
-  - Detecção automática da CPU do servidor: em CPUs modernas (`x86-64-v3`), segue direto com o Rocky Linux 10; em CPUs antigas (`x86-64-v2`, como Xeon E5620), oferece automaticamente a versão compatível (`Rocky Linux 9`).
-  - Download automático da imagem oficial genérica `Rocky-10-GenericCloud-Base.latest.x86_64.qcow2` (ou `Rocky-9-GenericCloud.latest.x86_64.qcow2` quando selecionada).
+  - Detecção automática da CPU do servidor: em CPUs modernas (`x86-64-v3`), segue direto com o Rocky Linux 10; em CPUs antigas (`x86-64-v2`, como Xeon E5620), alerta que não existe build `x86_64_v2` oficial e indica `./rocky_linux_9_template.sh` ou `./alma_linux_10_template.sh`.
+  - Download automático da imagem oficial genérica `Rocky-10-GenericCloud-Base.latest.x86_64.qcow2`.
   - Configuração interativa do ID, Nome, Storage e Tamanho do disco da VM.
   - CPU configurada nativamente como `host` (`--cpu host`) para compatibilidade `x86-64-v3`.
   - Instruções integradas de pós-instalação para comandos `dnf` e limpeza via `rhel_versions_clean.sh`.

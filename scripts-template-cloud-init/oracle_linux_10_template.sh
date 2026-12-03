@@ -104,48 +104,21 @@ if (( CPU_SUPPORTS_V3 == 1 )); then
     IMAGE_NAME="OL10U1_x86_64-kvm-b291.qcow2"
     IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL10/u1/x86_64/$IMAGE_NAME"
 else
-    echo -e "${YELLOW}Aviso: Esta CPU (${CPU_MODEL}) é de geração anterior e NÃO suporta x86-64-v3 (AVX2/BMI/FMA).${NC}"
-    echo -e "${YELLOW}O Oracle Linux 10 não possui build x86_64_v2 e entrará em loop de boot neste servidor.${NC}"
-    echo -e "\nOpções disponíveis:"
-    echo -e "  1) ${GREEN}Oracle Linux 9 (Update 8)${NC}  - Versão compatível com esta CPU x86-64-v2 (suporte até 2032) (Recomendado)"
-    echo -e "  2) ${GREEN}Oracle Linux 8 (Update 10)${NC} - Versão 8 compatível com esta CPU (suporte até 2029)"
-    echo -e "  3) ${YELLOW}Oracle Linux 10 (x86_64 v3)${NC} - Apenas se for exportar/migrar para outro nó com CPU moderna"
-    echo -e "  4) ${RED}Cancelar e sair${NC} (Dica: use ./alma_linux_10_template.sh caso precise da série 10 nesta CPU)"
-
-    while true; do
-        read -r -p "Escolha uma opção [1, 2, 3 ou 4] (Tecle 'Enter' para \"1\"): " ARCH_CHOICE
-        ARCH_CHOICE="${ARCH_CHOICE:-1}"
-        case "$ARCH_CHOICE" in
-            1)
-                DISTRO_LABEL="Oracle Linux 9 (Update 8)"
-                DEFAULT_VM_NAME="oracle-linux-9-template"
-                IMAGE_NAME="OL9U8_x86_64-kvm-b293.qcow2"
-                IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL9/u8/x86_64/$IMAGE_NAME"
-                break
-                ;;
-            2)
-                DISTRO_LABEL="Oracle Linux 8 (Update 10)"
-                DEFAULT_VM_NAME="oracle-linux-8-template"
-                IMAGE_NAME="OL8U10_x86_64-kvm-b287.qcow2"
-                IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL8/u10/x86_64/$IMAGE_NAME"
-                break
-                ;;
-            3)
-                DISTRO_LABEL="Oracle Linux 10 (Update 1 - x86_64 v3)"
-                DEFAULT_VM_NAME="oracle-linux-10-template"
-                IMAGE_NAME="OL10U1_x86_64-kvm-b291.qcow2"
-                IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL10/u1/x86_64/$IMAGE_NAME"
-                break
-                ;;
-            4)
-                echo -e "${RED}Operação cancelada pelo usuário.${NC}"
-                exit 0
-                ;;
-            *)
-                echo -e "${RED}Erro: escolha somente 1, 2, 3 ou 4.${NC}"
-                ;;
-        esac
-    done
+    echo -e "${RED}ATENÇÃO: Esta CPU (${CPU_MODEL}) NÃO suporta x86-64-v3 (AVX2/BMI/FMA).${NC}" >&2
+    echo -e "${YELLOW}O Oracle Linux 10 NÃO publica build x86_64_v2 — apenas x86-64-v3.${NC}" >&2
+    echo -e "${YELLOW}Se você criar esta VM neste servidor, ela entrará em loop de boot logo após o GRUB.${NC}" >&2
+    echo -e "\nPara esta CPU, utilize os scripts específicos já disponíveis no diretório:" >&2
+    echo -e "  - ${GREEN}./oracle_linux_9_template.sh${NC} (Oracle Linux 9 compatível com x86-64-v2, suporte até 2032)" >&2
+    echo -e "  - ${GREEN}./alma_linux_10_template.sh${NC}  (única distro série 10 com imagem oficial x86_64_v2)" >&2
+    read -r -p "Deseja continuar mesmo assim (apenas se for exportar para outro servidor x86-64-v3)? (s/N): " FORCE_V3
+    if [[ ! "${FORCE_V3:-n}" =~ ^[sS]$ ]]; then
+        echo -e "${RED}Operação cancelada para evitar criação de VM incompatível com esta CPU.${NC}"
+        exit 0
+    fi
+    DISTRO_LABEL="Oracle Linux 10 (Update 1 - x86_64 v3)"
+    DEFAULT_VM_NAME="oracle-linux-10-template"
+    IMAGE_NAME="OL10U1_x86_64-kvm-b291.qcow2"
+    IMAGE_URL="https://yum.oracle.com/templates/OracleLinux/OL10/u1/x86_64/$IMAGE_NAME"
 fi
 
 # 1. Pergunta o ID da VM

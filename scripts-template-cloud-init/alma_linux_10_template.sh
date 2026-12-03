@@ -104,40 +104,25 @@ if (( CPU_SUPPORTS_V3 == 1 )); then
     IMAGE_NAME="AlmaLinux-10-GenericCloud-latest.x86_64.qcow2"
     IMAGE_URL="https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/$IMAGE_NAME"
 else
-    echo -e "${YELLOW}Aviso: Esta CPU (${CPU_MODEL}) é de geração anterior e NÃO suporta x86-64-v3 (AVX2/BMI/FMA).${NC}"
-    echo -e "${YELLOW}A imagem padrão AlmaLinux 10 (x86_64 v3) entrará em loop de boot neste servidor.${NC}"
-    echo -e "\nOpções de imagem compatíveis com a CPU física deste servidor:"
-    echo -e "  1) ${GREEN}AlmaLinux 10 (x86_64_v2)${NC} - Imagem oficial v10 para CPUs x86-64-v2 (Recomendado)"
-    echo -e "  2) ${GREEN}AlmaLinux 9  (x86_64)${NC}    - Versão 9 compatível com esta CPU (suporte até 2032)"
-    echo -e "  3) ${RED}Cancelar e sair${NC}"
-
+    echo -e "${YELLOW}Aviso: Esta CPU (${CPU_MODEL}) é de geração anterior e suporta até x86-64-v2 (sem AVX2/BMI/FMA).${NC}"
+    echo -e "${GREEN}Boa notícia: O AlmaLinux 10 possui uma imagem oficial compilada especificamente para CPUs x86-64-v2!${NC}"
+    echo -e "Imagem compatível: ${GREEN}AlmaLinux-10-GenericCloud-latest.x86_64_v2.qcow2${NC}"
     while true; do
-        read -r -p "Escolha uma opção [1, 2 ou 3] (Tecle 'Enter' para \"1\"): " ARCH_CHOICE
-        ARCH_CHOICE="${ARCH_CHOICE:-1}"
-        case "$ARCH_CHOICE" in
-            1)
-                DISTRO_LABEL="AlmaLinux 10 (x86_64_v2)"
-                DEFAULT_VM_NAME="alma-linux-10-template"
-                IMAGE_NAME="AlmaLinux-10-GenericCloud-latest.x86_64_v2.qcow2"
-                IMAGE_URL="https://repo.almalinux.org/almalinux/10/cloud/x86_64_v2/images/$IMAGE_NAME"
-                break
-                ;;
-            2)
-                DISTRO_LABEL="AlmaLinux 9 (x86_64)"
-                DEFAULT_VM_NAME="alma-linux-9-template"
-                IMAGE_NAME="AlmaLinux-9-GenericCloud-latest.x86_64.qcow2"
-                IMAGE_URL="https://repo.almalinux.org/almalinux/9/cloud/x86_64/images/$IMAGE_NAME"
-                break
-                ;;
-            3)
-                echo -e "${RED}Operação cancelada pelo usuário.${NC}"
-                exit 0
-                ;;
-            *)
-                echo -e "${RED}Erro: escolha somente 1, 2 ou 3.${NC}"
-                ;;
-        esac
+        read -r -p "Deseja utilizar a imagem oficial AlmaLinux 10 (x86_64_v2) compatível com esta CPU? (S/n): " USE_V2
+        USE_V2="${USE_V2:-s}"
+        if [[ "$USE_V2" =~ ^[sSnN]$ ]]; then
+            break
+        fi
+        echo -e "${RED}Erro: responda somente 's' para sim ou 'n' para cancelar.${NC}"
     done
+    if [[ "$USE_V2" =~ ^[nN]$ ]]; then
+        echo -e "${RED}Operação cancelada pelo usuário.${NC}"
+        exit 0
+    fi
+    DISTRO_LABEL="AlmaLinux 10 (x86_64_v2)"
+    DEFAULT_VM_NAME="alma-linux-10-template"
+    IMAGE_NAME="AlmaLinux-10-GenericCloud-latest.x86_64_v2.qcow2"
+    IMAGE_URL="https://repo.almalinux.org/almalinux/10/cloud/x86_64_v2/images/$IMAGE_NAME"
 fi
 
 # 1. Pergunta o ID da VM
