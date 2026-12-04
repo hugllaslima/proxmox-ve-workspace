@@ -19,7 +19,7 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
 
 | Script | Sistema Operacional | Descrição |
 | :--- | :--- | :--- |
-| `alpine_versions_clean.sh` | **Alpine Linux** | Instala via `apk`, configura o OpenRC, limpa cache/logs, auto-remove o script e desliga. |
+| `alpine_versions_clean.sh` | **Alpine Linux** | Usa `sh` + `apk` (suporta `root`, `doas` ou `sudo`), instala `qemu-guest-agent`, `sudo` e `openssh-server-pam` (`UsePAM yes`), limpa cache/logs, auto-remove o script e desliga. |
 | `debian_versions_clean.sh` | **Debian** | Usa `apt` (com suporte automático a `archive.debian.org` para Debian 10 Buster e Debian 11 Bullseye arquivados/EOL), corrige o timeout de rede no boot, limpa cache/logs, reseta o `machine-id`, auto-remove o script e desliga. |
 | `oracle_versions_clean.sh` | **Oracle Linux** | Usa `dnf`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
 | `rhel_versions_clean.sh` | **RHEL, AlmaLinux, Rocky Linux** e **CentOS** | Usa `dnf`, limpa cache, logs, reseta o `machine-id`, auto-remove o script e desliga. |
@@ -59,3 +59,16 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
 - **Histórico 100% Limpo (`unset HISTFILE && history -c`):** O Bash armazena os comandos digitados na memória RAM durante a sessão interativa. Quando a máquina é desligada (`poweroff`), o encerramento do shell grava automaticamente a memória RAM no arquivo `~/.bash_history`. Ao executar o script com `unset HISTFILE && history -c`, você esvazia o buffer da sessão e desativa a gravação no logout, garantindo que a VM clonada inicie com o `history` completamente zerado.
 - **Autenticação SSH por Chave (Padrão Cloud-Init):** Por padrão de segurança de todas as imagens oficiais Cloud-Init (Ubuntu, Debian, RHEL, AlmaLinux, Rocky, Oracle Linux), o login remoto por senha via SSH é desabilitado de fábrica (`PasswordAuthentication no`). Para acessar remotamente via cliente SSH (PuTTY, Terminal, etc.), é **obrigatório** ter cadastrado a **SSH Public Key** no Cloud-Init. Caso não utilize chave SSH, acesse a máquina através do **Console Web noVNC** do Proxmox utilizando o usuário e a senha definidos.
 - **Alterações no Cloud-Init pós-limpeza (Sem religar a VM):** Se após rodar o script de limpeza você precisar alterar dados do Cloud-Init (como DNS Servers, IP, senhas ou chaves SSH), **não é necessário ligar a máquina nem rodar a limpeza novamente**. Basta alterar o campo desejado na aba Cloud-Init no Proxmox e clicar em **Regenerate Image**. O Proxmox atualiza apenas o drive virtual do Cloud-Init sem tocar no disco do sistema operacional, mantendo a limpeza 100% intacta.
+- **Particularidade Crítica do Alpine Linux (`nocloud_alpine` + SSH / Termius / Ansible):**
+  1. A imagem oficial do Alpine **não traz `sudo` nem `bash` pré-instalados** (usa `sh`/`ash` e `doas`/`root`).
+  2. O OpenSSH padrão do Alpine é compilado **sem PAM** e trata contas com `!` no `/etc/shadow` (criadas sem senha ou travadas pelo Cloud-Init) como bloqueadas até para chave SSH — podendo fechar a sessão SSH/Termius com erro `end of file` se faltarem chaves do host (`ssh-keygen -A`) ou se a conta estiver com `!`.
+  3. **Procedimento obrigatório antes de acessar via SSH/Termius no 1º boot:**
+     - Acesse pelo **Console do Proxmox (`xterm.js` ou `noVNC`)**, vire root (`doas sh` ou `su -`) e execute:
+       ```sh
+       ssh-keygen -A
+       sed -i 's/^<usuario>:!:/<usuario>:*:/' /etc/shadow
+       rc-service sshd restart
+       apk add sudo
+       ```
+       *(Substitua `<usuario>` pelo usuário configurado no Cloud-Init, ex.: `ansible` ou `alpine`.)*
+  4. Em seguida, execute a limpeza com `sh` (não `bash`): `unset HISTFILE && history -c && sudo sh alpine_versions_clean.sh` (ou sem `sudo` se já estiver como `root`). O próprio `alpine_versions_clean.sh` já instala `sudo` e `openssh-server-pam` com `UsePAM yes` e `PasswordAuthentication no`, garantindo que futuros clones funcionem via chave SSH e Ansible/AWX sem bloqueios.

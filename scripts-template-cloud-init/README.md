@@ -190,6 +190,27 @@ scripts-template-cloud-init/
   - Permite a expansão do disco (recomendado: 5GB).
   - Instruções de pós-instalação para comandos `apk` (gerenciador de pacotes do Alpine) e configuração do QEMU Guest Agent.
 
+> ⚠️ **IMPORTANTE — Particularidades do Alpine Linux para Acesso SSH (Termius/OpenSSH), `sudo` e Ansible/AWX:**
+> Diferente de Ubuntu, Debian e RHEL/Oracle, a imagem `nocloud_alpine` possui comportamentos específicos no 1º boot:
+> - **Sem `sudo` e sem `bash` por padrão:** o Alpine utiliza `/bin/sh` (`ash`) e `doas`/`root`.
+> - **Bloqueio de SSH / erro `end of file` no Termius:** o OpenSSH padrão do Alpine vem compilado **sem PAM**; se a conta criada pelo Cloud-Init ficar com `!` no `/etc/shadow` ou se as chaves do servidor SSH ainda não tiverem sido geradas, a conexão SSH é encerrada imediatamente (`closed with error: end of file` ou `Permission denied`).
+> - **Como liberar o acesso SSH/Termius no 1º boot:**
+>   1. Defina uma **Password** na aba **Cloud-Init** (além do **User** e da **SSH Public Key**) e clique em **Regenerate Image** antes de ligar a VM.
+>   2. Abra o **Console do Proxmox** (recomendado **`xterm.js`**, que permite colar com `Ctrl+Shift+V`), faça login e vire `root` (`doas sh` ou `su -`).
+>   3. Execute como `root`:
+>      ```sh
+>      ssh-keygen -A
+>      sed -i 's/^<usuario>:!:/<usuario>:*:/' /etc/shadow
+>      rc-service sshd restart
+>      apk add sudo
+>      ```
+>      *(Substitua `<usuario>` pelo nome definido no Cloud-Init, ex.: `ansible` ou `alpine`.)*
+>   4. Agora o acesso via **Termius/SSH com sua chave** funcionará normalmente. Em seguida, execute a limpeza com **`sh`** (e não `bash`):
+>      ```sh
+>      unset HISTFILE && history -c && sudo sh alpine_versions_clean.sh
+>      ```
+>      *(O script `alpine_versions_clean.sh` também instala `openssh-server-pam` com `UsePAM yes` e `PasswordAuthentication no`, além do `sudo`, para que os futuros clones funcionem diretamente com chaves SSH e Ansible/AWX.)*
+
 - **Como Utilizar**:
   1. **Tornar o script executável**:
      ```bash
