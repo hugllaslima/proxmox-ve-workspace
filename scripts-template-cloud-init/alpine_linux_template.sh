@@ -330,7 +330,7 @@ else
     echo -e "   No Console, vire root ('doas sh' ou 'su -') e execute antes de conectar via SSH/Termius:"
     echo -e "   ${GREEN}ssh-keygen -A && sed -i 's/^<usuario>:!:/<usuario>:*:/' /etc/shadow && rc-service sshd restart && apk add sudo${NC}"
     echo -e "5. Copie e execute o script de limpeza correspondente (${GREEN}alpine_versions_clean.sh${NC}):"
-    echo -e "   ${GREEN}$ unset HISTFILE && history -c && sudo sh alpine_versions_clean.sh${NC}"
+    echo -e "   ${GREEN}$ unset HISTFILE && sudo sh alpine_versions_clean.sh${NC}"
     echo -e "   (Instala qemu-guest-agent, sudo e openssh-server-pam, limpa logs/histórico e desliga a VM)"
     echo -e "6. Com a VM desligada, clique com o botão direito na VM e selecione ${GREEN}Convert to Template${NC}."
     echo -e "--------------------------------------------------------------------------------------"

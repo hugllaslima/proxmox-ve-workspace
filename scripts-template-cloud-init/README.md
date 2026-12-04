@@ -205,9 +205,9 @@ scripts-template-cloud-init/
 >      apk add sudo
 >      ```
 >      *(Substitua `<usuario>` pelo nome definido no Cloud-Init, ex.: `ansible` ou `alpine`.)*
->   4. Agora o acesso via **Termius/SSH com sua chave** funcionará normalmente. Em seguida, execute a limpeza com **`sh`** (e não `bash`):
+>   4. Agora o acesso via **Termius/SSH com sua chave** funcionará normalmente. Em seguida, execute a limpeza com **`sh`** (sem `bash` e sem `history -c`, pois o `ash` do Alpine não suporta `-c` e apenas imprime o histórico):
 >      ```sh
->      unset HISTFILE && history -c && sudo sh alpine_versions_clean.sh
+>      unset HISTFILE && sudo sh alpine_versions_clean.sh
 >      ```
 >      *(O script `alpine_versions_clean.sh` também instala `openssh-server-pam` com `UsePAM yes` e `PasswordAuthentication no`, além do `sudo`, para que os futuros clones funcionem diretamente com chaves SSH e Ansible/AWX.)*
 

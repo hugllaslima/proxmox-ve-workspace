@@ -71,4 +71,4 @@ Utilize o script adequado de acordo com a imagem do sistema operacional da sua m
        apk add sudo
        ```
        *(Substitua `<usuario>` pelo usuário configurado no Cloud-Init, ex.: `ansible` ou `alpine`.)*
-  4. Em seguida, execute a limpeza com `sh` (não `bash`): `unset HISTFILE && history -c && sudo sh alpine_versions_clean.sh` (ou sem `sudo` se já estiver como `root`). O próprio `alpine_versions_clean.sh` já instala `sudo` e `openssh-server-pam` com `UsePAM yes` e `PasswordAuthentication no`, garantindo que futuros clones funcionem via chave SSH e Ansible/AWX sem bloqueios.
+  4. Em seguida, execute a limpeza com `sh` (não `bash`, e sem `history -c`, pois o `ash` do Alpine não aceita `-c`): `unset HISTFILE && sudo sh alpine_versions_clean.sh` (ou sem `sudo` se já estiver como `root`). O próprio `alpine_versions_clean.sh` já instala `sudo` e `openssh-server-pam` com `UsePAM yes` e `PasswordAuthentication no`, garantindo que futuros clones funcionem via chave SSH e Ansible/AWX sem bloqueios.

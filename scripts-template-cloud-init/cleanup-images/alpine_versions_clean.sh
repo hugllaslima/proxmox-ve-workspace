@@ -100,6 +100,6 @@ $RUN_ROOT find /root /home -maxdepth 2 -type f \( -name ".*history*" -o -name ".
 # Finalização: Remove o próprio script e desliga a VM
 [ -f "$0" ] && rm -f "$0"
 unset HISTFILE
-history -c 2>/dev/null || true
+HISTSIZE=0
 sync
 $RUN_ROOT poweroff
