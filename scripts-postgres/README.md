@@ -227,7 +227,8 @@ Os scripts foram desenvolvidos e homologados especificamente para distribuiçõe
 | **4** | Excluir Banco de Dados | Lista, confirma e remove banco com backup preventivo e encerramento de sessões |
 | **5** | Status do Serviço e Conexões Ativas | Status `systemd` + sessões em tempo real via `pg_stat_activity` |
 | **6** | Desinstalar PostgreSQL | Limpeza profunda: purge, dados, repositórios, usuário de sistema |
-| **7** | **Gerenciar Usuários e Permissões** | **Submenu completo de gestão de roles, permissões e senhas** *(novo)* |
+| **7** | **Gerenciar Usuários e Permissões** | **Submenu completo de gestão de roles, permissões e senhas** |
+| **8** | **Listar Bancos de Dados** | **Exibe os bancos existentes com dono, tamanho, encoding, TimescaleDB e conexões ativas** |
 | **0** | Sair | Encerra o painel |
 
 ---

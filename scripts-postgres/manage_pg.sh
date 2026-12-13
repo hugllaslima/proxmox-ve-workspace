@@ -205,9 +205,21 @@ criar_banco() {
         return 1
     fi
 
+    DB_EXISTS=$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DBNAME';" 2>/dev/null)
+    if [ "$DB_EXISTS" = "1" ]; then
+        log_error "O banco de dados '$DBNAME' já existe no servidor!"
+        return 1
+    fi
+
     read -p "Digite o nome do NOVO USUÁRIO (ex: zabbix): " DBUSER
     if [ -z "$DBUSER" ]; then
         log_error "O nome do usuário não pode ficar vazio!"
+        return 1
+    fi
+
+    USER_EXISTS=$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DBUSER';" 2>/dev/null)
+    if [ "$USER_EXISTS" = "1" ]; then
+        log_error "O usuário '$DBUSER' já existe no servidor! Use a Opção 7 para gerenciar permissões."
         return 1
     fi
 
@@ -1137,6 +1149,73 @@ menu_usuarios() {
 }
 
 #==============================================================================
+# 8. FUNÇÃO: LISTAR BANCOS DE DADOS EXISTENTES
+#==============================================================================
+listar_bancos() {
+    echo ""
+    echo -e "${CYAN}========================================================================${NC}"
+    echo -e "${CYAN}${BOLD}               Bancos de Dados Existentes no Servidor                   ${NC}"
+    echo -e "${CYAN}========================================================================${NC}"
+
+    if ! command -v psql >/dev/null 2>&1 || ! id "postgres" >/dev/null 2>&1; then
+        log_error "O PostgreSQL não parece estar instalado neste servidor!"
+        return 1
+    fi
+
+    if ! sudo -u postgres psql -c "SELECT 1;" >/dev/null 2>&1; then
+        log_error "Não foi possível conectar ao PostgreSQL. Verifique se o serviço está ativo (Opção 5)."
+        return 1
+    fi
+
+    local count=0
+    local DB_LIST
+    DB_LIST=$(sudo -u postgres psql -t -A -F "|" -c "
+        SELECT
+            d.datname,
+            pg_catalog.pg_get_userbyid(d.datdba),
+            pg_size_pretty(pg_database_size(d.datname)),
+            pg_catalog.pg_encoding_to_char(d.encoding),
+            COALESCE(s.numbackends, 0)
+        FROM pg_database d
+        LEFT JOIN pg_stat_database s ON s.datid = d.oid
+        WHERE d.datistemplate = false
+        ORDER BY (d.datname = 'postgres'), d.datname;
+    " 2>/dev/null)
+
+    while IFS="|" read -r DBNAME OWNER SIZE ENCODING CONNS; do
+        if [ -n "$DBNAME" ]; then
+            ((count++))
+            local TS_VER
+            TS_VER=$(sudo -u postgres psql -d "$DBNAME" -tAc "SELECT extversion FROM pg_extension WHERE extname='timescaledb';" 2>/dev/null || true)
+            local TS_INFO
+            if [ -n "$TS_VER" ]; then
+                TS_INFO="${GREEN}Ativa (v${TS_VER})${NC}"
+            else
+                TS_INFO="${YELLOW}Não${NC}"
+            fi
+
+            local TAG=""
+            if [ "$DBNAME" = "postgres" ]; then
+                TAG=" ${YELLOW}(sistema)${NC}"
+            fi
+
+            echo -e "\n  [${YELLOW}${count}${NC}] ${BLUE}${BOLD}${DBNAME}${NC}${TAG}"
+            echo -e "      Dono: ${GREEN}${OWNER}${NC} | Tamanho: ${YELLOW}${SIZE}${NC} | Encoding: ${CYAN}${ENCODING}${NC}"
+            echo -e "      TimescaleDB: ${TS_INFO} | Conexões ativas: ${CYAN}${CONNS}${NC}"
+        fi
+    done <<< "$DB_LIST"
+
+    if [ $count -eq 0 ]; then
+        log_warning "Nenhum banco de dados encontrado."
+    else
+        echo ""
+        echo -e "${CYAN}------------------------------------------------------------------------${NC}"
+        log_info "Total de banco(s) listado(s): $count (templates internos omitidos)."
+    fi
+    echo -e "${CYAN}========================================================================${NC}"
+}
+
+#==============================================================================
 # MENU PRINCIPAL ITERATIVO
 #==============================================================================
 while true; do
@@ -1151,9 +1230,10 @@ while true; do
     echo -e "  ${BOLD}5)${NC} Status do Serviço e Conexões Ativas"
     echo -e "  ${BOLD}6)${NC} Desinstalar PostgreSQL (Limpeza Completa)"
     echo -e "  ${BOLD}7)${NC} Gerenciar Usuários e Permissões"
+    echo -e "  ${BOLD}8)${NC} Listar Bancos de Dados"
     echo -e "  ${BOLD}0)${NC} Sair do Painel"
     echo -e "${BLUE}========================================================${NC}"
-    read -p "Selecione uma opção [0-7]: " MENU_OPCAO
+    read -p "Selecione uma opção [0-8]: " MENU_OPCAO
 
     case "$MENU_OPCAO" in
         1) instalar_postgresql ;;
@@ -1163,12 +1243,13 @@ while true; do
         5) status_servico ;;
         6) desinstalar_postgresql ;;
         7) menu_usuarios ;;
+        8) listar_bancos ;;
         0)
             log_info "Encerrando painel de gerenciamento. Até logo!"
             exit 0
             ;;
         *)
-            log_error "Opção inválida! Escolha um número entre 0 e 7."
+            log_error "Opção inválida! Escolha um número entre 0 e 8."
             ;;
     esac
 done
