@@ -222,7 +222,7 @@ Os scripts foram desenvolvidos e homologados especificamente para distribuiçõe
 | Opção | Módulo | Descrição Resumida |
 | :---: | :--- | :--- |
 | **1** | Instalar PostgreSQL 16 | Instala PG16 + TimescaleDB opcional, define senha do superusuário e libera redes autorizadas |
-| **2** | Criar Banco de Dados e Usuário | Provisiona banco, usuário owner, GRANT e extensão TimescaleDB opcional |
+| **2** | Criar Banco de Dados e Usuário | Provisiona banco (`UTF8` / `template0`), revoga `CONNECT` de `PUBLIC`, cria usuário owner e ativa TimescaleDB opcional |
 | **3** | Gerenciar Redes e Acessos Externos | Submenu: listar / adicionar / remover regras CIDR no `pg_hba.conf` sem downtime |
 | **4** | Excluir Banco de Dados | Lista, confirma e remove banco com backup preventivo e encerramento de sessões |
 | **5** | Status do Serviço e Conexões Ativas | Status `systemd` + sessões em tempo real via `pg_stat_activity` |
@@ -235,7 +235,7 @@ Os scripts foram desenvolvidos e homologados especificamente para distribuiçõe
 
 #### 👤 Módulo 7 — Gerenciamento de Usuários e Permissões (detalhado)
 
-Este módulo é acessado pela **Opção 7** do menu principal e centraliza toda a gestão de roles PostgreSQL. É composto por 5 sub-funções:
+Este módulo é acessado pela **Opção 7** do menu principal e centraliza toda a gestão de roles PostgreSQL. É composto por 6 sub-funções:
 
 ---
 
@@ -309,6 +309,18 @@ Remove um role PostgreSQL com verificação de segurança em múltiplas camadas:
    ```
    Antes de prosseguir com o `DROP USER`.
 4. **Confirmação final**: Exige confirmação explícita (`s/n`) antes da exclusão.
+
+---
+
+##### 7.6 — Isolar Bancos Existentes (Revogar PUBLIC)
+
+Revoga a permissão padrão `CONNECT` da role `PUBLIC` em todos os bancos de aplicação existentes no servidor (excluindo `template0`, `template1` e `postgres`), mantendo o acesso restrito apenas ao dono (`OWNER`) de cada banco e aos superusuários.
+
+**Comandos aplicados por banco**:
+```sql
+REVOKE CONNECT ON DATABASE "<banco>" FROM PUBLIC;
+GRANT CONNECT ON DATABASE "<banco>" TO "<dono>";
+```
 
 ---
 

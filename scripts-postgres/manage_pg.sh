@@ -240,9 +240,10 @@ criar_banco() {
 
     log_step "Criando usuário e banco de dados no PostgreSQL..."
     sudo -u postgres psql -c "CREATE USER \"$DBUSER\" WITH PASSWORD '$DBPASS';"
-    sudo -u postgres psql -c "CREATE DATABASE \"$DBNAME\" OWNER \"$DBUSER\";"
+    sudo -u postgres psql -c "CREATE DATABASE \"$DBNAME\" OWNER \"$DBUSER\" ENCODING 'UTF8' TEMPLATE template0;"
+    sudo -u postgres psql -c "REVOKE CONNECT ON DATABASE \"$DBNAME\" FROM PUBLIC;"
     sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE \"$DBNAME\" TO \"$DBUSER\";"
-    log_success "Banco '$DBNAME' e usuário '$DBUSER' provisionados com sucesso."
+    log_success "Banco '$DBNAME' e usuário '$DBUSER' provisionados com sucesso (UTF8 / acesso público revogado)."
 
     echo ""
     read -p "Deseja habilitar a extensão TimescaleDB neste banco? (Recomendado para Zabbix) (s/n): " ENABLE_TS
@@ -1119,7 +1120,76 @@ excluir_usuario() {
 }
 
 # ---------------------------------------------------------------------------
-# 7.6 Menu principal do módulo de usuários
+# 7.6 Isolar bancos existentes (Revogar acesso PUBLIC)
+# ---------------------------------------------------------------------------
+isolar_bancos() {
+    echo ""
+    echo -e "${CYAN}====================================================${NC}"
+    echo -e "${CYAN}${BOLD}    Isolar Bancos Existentes (Revogar PUBLIC)       ${NC}"
+    echo -e "${CYAN}====================================================${NC}"
+    echo ""
+
+    log_warning "Este procedimento irá revogar a permissão de conexão (CONNECT) da role PUBLIC"
+    log_warning "em todos os bancos de aplicação (excluindo 'template0', 'template1' e 'postgres'),"
+    log_warning "mantendo o acesso apenas para o dono (OWNER) de cada banco e superusuários."
+    echo ""
+
+    local DB_LIST
+    DB_LIST=$(sudo -u postgres psql -t -A -F "|" -c "
+        SELECT d.datname, pg_catalog.pg_get_userbyid(d.datdba)
+        FROM pg_database d
+        WHERE d.datistemplate = false AND d.datname NOT IN ('postgres')
+        ORDER BY d.datname;
+    " 2>/dev/null)
+
+    if [ -z "$DB_LIST" ]; then
+        log_warning "Nenhum banco de dados de aplicação encontrado no servidor."
+        return 0
+    fi
+
+    log_info "Bancos de aplicação que serão isolados:"
+    echo -e "${CYAN}----------------------------------------------------${NC}"
+    while IFS="|" read -r DBNAME OWNER; do
+        if [ -n "$DBNAME" ]; then
+            echo -e "  - Banco: ${BLUE}${BOLD}$DBNAME${NC} | Dono (Owner): ${GREEN}$OWNER${NC}"
+        fi
+    done <<< "$DB_LIST"
+    echo -e "${CYAN}----------------------------------------------------${NC}"
+    echo ""
+
+    read -p "Deseja continuar e revogar o acesso PUBLIC destes bancos? (s/n): " CONFIRM_ISO
+    if [ "$CONFIRM_ISO" != "s" ] && [ "$CONFIRM_ISO" != "S" ]; then
+        log_info "Operação cancelada pelo usuário."
+        return 0
+    fi
+
+    log_step "Aplicando isolamento nos bancos de aplicação..."
+    local isolated_count=0
+    local failed_count=0
+    while IFS="|" read -r DBNAME OWNER; do
+        if [ -n "$DBNAME" ]; then
+            if sudo -u postgres psql -c "REVOKE CONNECT ON DATABASE \"$DBNAME\" FROM PUBLIC;" >/dev/null && \
+               sudo -u postgres psql -c "GRANT CONNECT ON DATABASE \"$DBNAME\" TO \"$OWNER\";" >/dev/null; then
+                log_success "Banco '$DBNAME' isolado (acesso mantido para o dono '$OWNER')."
+                ((isolated_count++))
+            else
+                log_error "Falha ao isolar o banco '$DBNAME'."
+                ((failed_count++))
+            fi
+        fi
+    done <<< "$DB_LIST"
+
+    echo ""
+    if [ "$failed_count" -eq 0 ]; then
+        log_success "Isolamento concluído em ${isolated_count} banco(s) com sucesso!"
+    else
+        log_warning "Isolamento finalizado: ${isolated_count} com sucesso, ${failed_count} com falha."
+    fi
+    log_info "Recomendação: utilize a opção '1) Listar usuários e permissões' para conferir os acessos."
+}
+
+# ---------------------------------------------------------------------------
+# 7.7 Menu principal do módulo de usuários
 # ---------------------------------------------------------------------------
 menu_usuarios() {
     while true; do
@@ -1132,9 +1202,10 @@ menu_usuarios() {
         echo -e "  ${BOLD}3)${NC} Ajustar permissões de um usuário em um banco"
         echo -e "  ${BOLD}4)${NC} Alterar senha de um usuário"
         echo -e "  ${BOLD}5)${NC} Excluir usuário"
+        echo -e "  ${BOLD}6)${NC} Isolar bancos existentes (Revogar PUBLIC)"
         echo -e "  ${BOLD}0)${NC} Voltar ao menu principal"
         echo -e "${CYAN}----------------------------------------------------${NC}"
-        read -p "Selecione uma opção [0-5]: " USR_OPCAO
+        read -p "Selecione uma opção [0-6]: " USR_OPCAO
 
         case "$USR_OPCAO" in
             1) listar_usuarios ;;
@@ -1142,6 +1213,7 @@ menu_usuarios() {
             3) gerenciar_permissoes ;;
             4) alterar_senha_usuario ;;
             5) excluir_usuario ;;
+            6) isolar_bancos ;;
             0) break ;;
             *) log_error "Opção inválida!" ;;
         esac
